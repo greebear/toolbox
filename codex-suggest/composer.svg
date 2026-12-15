@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 146" width="840" height="146" role="img" aria-labelledby="title">
+  <title id="title">Tab inserts a suggestion into the composer for editing</title>
+  <rect width="840" height="146" rx="12" fill="#101b2d"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <g font-size="14" fill="#a8bbd5">
+      <text x="30" y="35">Suggestion</text>
+      <text x="478" y="35">Editable draft</text>
+    </g>
+    <rect x="28" y="53" width="336" height="64" rx="7" fill="#1c2c42"/>
+    <rect x="476" y="53" width="336" height="64" rx="7" fill="#1c2c42" stroke="#60e0be"/>
+    <g font-size="18">
+      <text x="47" y="91" fill="#a8bbd5"><tspan fill="#85c5ff">❯</tspan><tspan dx="11">Run the tests</tspan></text>
+      <text x="495" y="91" fill="#f2f6fd"><tspan fill="#60e0be">❯</tspan><tspan dx="11">Run the tests</tspan></text>
+    </g>
+    <path d="M661 74v22" stroke="#60e0be" stroke-width="2"/>
+    <rect x="394" y="46" width="52" height="30" rx="6" fill="#2b3f59" stroke="#6782a4"/>
+    <text x="420" y="66" text-anchor="middle" font-size="15" fill="#f2f6fd">Tab</text>
+  </g>
+  <path d="M387 95h66m-7-7 7 7-7 7" fill="none" stroke="#8d9fba" stroke-width="2" stroke-linejoin="round"/>
+</svg>

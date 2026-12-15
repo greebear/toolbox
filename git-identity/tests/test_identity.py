@@ -65,7 +65,7 @@ class IdentityTest(unittest.TestCase):
 
     def test_manual_examples(self):
         """验证手动配置示例经替换后也能在真实 Git 中工作。"""
-        doc = (SCRIPT.parent / "README.md").read_text()
+        doc = (SCRIPT.parent / "GUIDE.md").read_text()
         snippets = [part.split("```", 1)[0] for part in doc.split("```ini\n")[1:]]
         self.assertEqual(len(snippets), 3)
         for name, content in zip((".gitconfig", ".gitconfig-work", ".gitconfig-personal"), snippets):

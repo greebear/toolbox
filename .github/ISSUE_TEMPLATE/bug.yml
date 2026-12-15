@@ -1,0 +1,36 @@
+name: Bug report / 问题反馈
+description: Report a reproducible problem with a tool or guide. / 报告工具或文档中的问题。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use fictional examples. Remove credentials, emails, private hosts and local paths before posting.
+        请用虚构示例，移除凭证、邮箱、内部域名及本地路径。
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / 相关内容
+      options:
+        - Git Identity
+        - Codex Suggest
+        - Documentation / 文档
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS and tool versions / 操作系统与工具版本
+      placeholder: macOS arm64, Git 2.46, Python 3.12
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: Include the smallest example that reproduces the issue. / 请提供最小复现示例。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results / 预期与实际结果
+    validations:
+      required: true

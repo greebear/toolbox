@@ -1,0 +1,31 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Docs and isolated tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check English and Chinese guides
+        run: python3 -B tests/test_docs.py
+      - name: Verify Git identity selection and recovery
+        run: python3 -B git-identity/tests/test_identity.py
+      - name: Check Codex Suggest scripts and archive validation
+        run: |
+          for file in codex-suggest/build.sh codex-suggest/bin/*; do bash -n "$file"; done
+          python3 -B codex-suggest/tests/test_hosts.py
+      - name: Test the suggestion filter
+        run: |
+          rustc --test codex-suggest/tests/suggestion.rs -o "$RUNNER_TEMP/filter-tests"
+          "$RUNNER_TEMP/filter-tests"
