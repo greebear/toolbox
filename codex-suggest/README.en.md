@@ -6,7 +6,7 @@
 
 Preview your next message in Codex CLI. Press **Tab** or **→** to edit, **Enter** to send and **Esc** to dismiss.
 
-[Build](GUIDE.en.md#setup) · [Usage and removal](GUIDE.en.md#usage) · [Tests](GUIDE.en.md#verify) · [Agent prompt](GUIDE.en.md#agent)
+[Build](GUIDE.en.md#setup) · [Usage and removal](GUIDE.en.md#usage) · [Token usage](GUIDE.en.md#stats) · [Tests](GUIDE.en.md#verify) · [Agent prompt](GUIDE.en.md#agent)
 
 </div>
 
@@ -32,6 +32,8 @@ Preview your next message in Codex CLI. Press **Tab** or **→** to edit, **Ente
 > [!IMPORTANT]
 > Each eligible turn can send one extra request with session context to your current model provider. Charges may apply even if no suggestion appears. A prediction never grants permission.
 
+**Measure the overhead.** Run [`codex-suggest stats`](GUIDE.en.md#stats) to see suggestion input, cached input, output and acceptance rate. Missing usage is flagged separately.
+
 ## How it works
 
 1. **Identify the turn.** [tui.patch](tui.patch) listens for `TurnStarted` and `TurnCompleted` on the foreground main thread. Prediction requires a matching start and successful completion, an empty composer, no popup and Vim mode off.
@@ -50,6 +52,8 @@ codex-suggest/
 │   └── rustc-link       Select the linker for specific targets
 ├── tui.patch            Main-thread and composer integration
 ├── suggestion.rs        Sampling, cancellation, redraw and keys
+├── usage.rs             Local sampling events and token counts
+├── stats.py             Coverage, session totals and acceptance rate
 ├── filter.rs            Candidate text validation
 └── tests/               Rust unit tests and Python terminal tests
 ```

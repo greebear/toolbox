@@ -78,6 +78,32 @@ if [ -L "$link" ] && [ "$(readlink "$link")" = "$PWD/bin/codex-suggest" ]; then
 fi
 ```
 
+<a name="stats"></a>
+
+### How many extra tokens did Suggest use?
+
+Rebuild and start or resume a session with the new binary. Run these commands from the tool directory. Omit `./bin/` if you installed the shortcut. Reports read local files without making model requests.
+
+```sh
+./bin/codex-suggest stats
+./bin/codex-suggest stats --days 7 --by-session
+./bin/codex-suggest stats --json
+```
+
+Check **measured / attempts** first. In the isolated test, the main reply uses 207 tokens. The suggestion uses 100 input tokens (80 cached) and 5 output tokens. The report shows **1 / 1 and 105 suggestion tokens**, including 20 uncached input tokens. A filtered `NONE` or an Esc dismissal still counts. These mock values verify the arithmetic. Actual usage depends on the conversation.
+
+| Metric | Definition |
+| --- | --- |
+| Total | Sum of `inputTokens + outputTokens` returned by each `thread/sample`. Input already includes cached tokens. Excludes main replies, other tools and subagents. |
+| Cache hit rate | Cached input divided by total input across measured requests. The upstream CLI may report absent cache details as zero. In that case the actual hit rate is unknown. |
+| Acceptance rate | Tab or → acceptances divided by suggestions shown. Repaints count once. Acceptance does not require sending. |
+| Tokens per acceptance | All suggestion tokens divided by acceptances. Shown as `—` for incomplete coverage or zero acceptances. |
+| Time and sessions | `--days 7` selects requests started in the last 168 hours. `--by-session` lists the latest attempt time, measured requests, attempts and known tokens per session fingerprint. Use `--en` for English labels. |
+
+**Coverage gaps** include unavailable usage (`missing`), cancellation (`cancel`), timeout (`timeout`), failure (`error`) and an in-flight or interrupted request (`unfinished`). With gaps, the report shows a known subtotal and JSON sets `complete` to `false`. With no measured requests, the total is `null`. Only recorded attempts are covered. Earlier sessions, internal retries and billing cannot be reconstructed.
+
+[usage.rs](usage.rs) records usage before filtering. [stats.py](stats.py) deduplicates by request ID. The file at `$CODEX_HOME/suggest-usage.jsonl` (default `~/.codex/suggest-usage.jsonl`) is created with mode `0600`. It contains only timestamps, random request IDs, hashed session ID prefixes, events and counts. To reset, close all Suggest processes and remove that file. Start with `CODEX_SUGGEST=0` to disable predictions and new records.
+
 <a name="verify"></a>
 
 ## 4. Implementation and verification
@@ -87,6 +113,7 @@ fi
 After building, rerun the tests below. They use a temporary home directory, a mock model on localhost, a pseudo-terminal and a temporary update cache. They check editing, dismissal and the absence of automatic sends. No model credentials are required.
 
 ```sh
+python3 -B tests/test_stats.py
 python3 -B tests/test_update.py
 python3 -B tests/test_terminal.py
 ```

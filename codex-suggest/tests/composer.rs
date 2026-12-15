@@ -2,10 +2,15 @@ use super::super::test_support::new_test_composer;
 use super::*;
 use crossterm::event::KeyEvent;
 
+/// 构造无计量副作用的本地草稿。
+fn draft(text: &str) -> Draft {
+    Draft { text: text.into(), id: uuid::Uuid::nil(), shown: std::sync::Once::new() }
+}
+
 /// 用本地通道模拟预测完成，不调用网络。
 fn ready() -> ChatComposer {
     let (mut composer, _) = new_test_composer();
-    composer.suggestion = Some(watch::channel(Some("跑一下测试".to_owned())).1);
+    composer.suggestion = Some(watch::channel(Some(draft("跑一下测试"))).1);
     composer
 }
 
@@ -35,6 +40,6 @@ fn discards_stale_or_dismissed() {
     let (tx, rx) = watch::channel(None);
     composer.suggestion = Some(rx);
     composer.start_suggestion_turn("next");
-    assert!(tx.send(Some("stale".into())).is_err());
+    assert!(tx.send(Some(draft("stale"))).is_err());
     assert!(composer.visible_suggestion().is_none());
 }

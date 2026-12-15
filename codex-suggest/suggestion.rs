@@ -10,6 +10,14 @@ use crossterm::event::{KeyCode, KeyEvent, KeyEventKind};
 use tokio::sync::watch;
 
 mod filter;
+mod usage;
+
+/// 将可见草稿与本次采样绑定，避免多次重绘重复计算展示次数。
+pub(super) struct Draft {
+    text: String,
+    id: uuid::Uuid,
+    shown: std::sync::Once,
+}
 #[cfg(test)]
 mod tests;
 
@@ -36,19 +44,24 @@ async fn predict(
     handle: AppServerRequestHandle,
     thread: String,
     turn: String,
-    tx: &watch::Sender<Option<String>>,
-) -> Option<String> {
-    let id = RequestId::String(uuid::Uuid::new_v4().to_string());
+    tx: &watch::Sender<Option<Draft>>,
+) -> Option<Draft> {
+    let uid = usage::start(&thread);
+    let id = RequestId::String(uid.to_string());
     let request = sample(thread, turn.clone(), id.clone());
-    tokio::select! {
-        _ = tx.closed() => (),
-        _ = tokio::time::sleep(std::time::Duration::from_secs(30)) => (),
+    let reason = tokio::select! {
+        biased;
         result = handle.request_typed::<ThreadSampleResponse>(request) => {
-            let response = result.map_err(|_| tracing::debug!("codex-suggest: sample failed")).ok()?;
+            let response = result.map_err(|_| usage::event(uid, "error")).ok()?;
+            usage::result(uid, &response);
             if response.source_turn_id != turn { return None; }
-            return filter::clean(response.text.as_deref()?).map(str::to_owned);
+            let text = filter::clean(response.text.as_deref()?)?.to_owned();
+            return Some(Draft { text, id: uid, shown: std::sync::Once::new() });
         }
-    }
+        _ = tx.closed() => "cancel",
+        _ = tokio::time::sleep(std::time::Duration::from_secs(30)) => "timeout",
+    };
+    usage::event(uid, reason);
     cancel_sample(handle, id).await;
     None
 }
@@ -104,7 +117,7 @@ impl ChatComposer {
     }
 
     /// 仅向空闲的普通输入框显示草稿，避免覆盖用户已有内容。
-    pub(super) fn visible_suggestion(&self) -> Option<String> {
+    pub(super) fn visible_suggestion(&self) -> Option<(String, uuid::Uuid)> {
         if !self.is_empty()
             || !self.draft.input_enabled
             || self.blocks_direct_input
@@ -116,7 +129,10 @@ impl ChatComposer {
         {
             return None;
         }
-        self.suggestion.as_ref()?.borrow().clone()
+        let value = self.suggestion.as_ref()?.borrow();
+        let draft = value.as_ref()?;
+        draft.shown.call_once(|| usage::event(draft.id, "shown"));
+        Some((draft.text.clone(), draft.id))
     }
 
     /// 处理普通接受键和取消键，返回按键是否已消费，永不发送。
@@ -127,12 +143,15 @@ impl ChatComposer {
         {
             return false;
         }
-        let Some(text) = self.visible_suggestion() else {
+        let Some((text, id)) = self.visible_suggestion() else {
             return false;
         };
         self.suggestion = None;
         if key.code != KeyCode::Esc {
             self.insert_str(&text);
+            usage::event(id, "accept");
+        } else {
+            usage::event(id, "dismiss");
         }
         true
     }

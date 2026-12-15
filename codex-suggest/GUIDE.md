@@ -79,6 +79,32 @@ if [ -L "$link" ] && [ "$(readlink "$link")" = "$PWD/bin/codex-suggest" ]; then
 fi
 ```
 
+<a name="stats"></a>
+
+### Suggest 额外用了多少 token？
+
+重新构建后，用新版启动或恢复会话。从工具目录执行以下命令即可查看记录。已安装快捷命令时可省去 `./bin/`。查询只读本地文件，不会向模型发送请求。
+
+```sh
+./bin/codex-suggest stats
+./bin/codex-suggest stats --days 7 --by-session
+./bin/codex-suggest stats --json
+```
+
+先看**已计量 / 发起**。例如，隔离测试给主回复设置了 207 token，给建议设置了 100 输入（其中 80 命中缓存）和 5 输出。结果为 **1 / 1，建议合计 105 token**，其中未缓存输入为 20。即使返回 `NONE` 或按 Esc，这次采样仍计入用量。这个例子用于验证算法，实际消耗随会话变化。
+
+| 指标 | 统计口径 |
+| --- | --- |
+| 合计 | 每次 `thread/sample` 返回的 `inputTokens + outputTokens` 之和。缓存已包含在输入中。主回复、其他工具和子代理用量不计入。 |
+| 缓存命中率 | 已计量请求的缓存输入总数除以输入总数。上游 CLI 可能将缺失的缓存明细报告为 0，此时无法确认实际命中率。 |
+| 接受率 | 按 Tab 或 → 的次数除以展示次数。一次建议重复重绘只算一次。接受后无需发送。 |
+| 每次接受平均 token | 所有采样的合计除以接受次数。用量不完整或无人接受时显示 `—`。 |
+| 时间与会话 | `--days 7` 选最近 168 小时内发起的请求。`--by-session` 按会话指纹列出最近发起时间、已计量数、发起数和已知 token。`--en` 切换英文输出。 |
+
+**如何识别缺口**　`missing` 表示未返回有效用量，`cancel`、`timeout`、`error` 分别表示取消、超时和请求失败，`unfinished` 表示仍在处理或记录中断。有缺口时只显示已知小计，JSON 中 `complete` 为 `false`。没有有效样本时总量为 `null`。统计仅覆盖成功记录的请求，不推算过去的会话、内部重试或实际账单。
+
+[usage.rs](usage.rs) 在过滤前记录用量。[stats.py](stats.py) 按请求 ID 去重。记录文件位于 `$CODEX_HOME/suggest-usage.jsonl`，默认是 `~/.codex/suggest-usage.jsonl`，新建权限为 `0600`。只记录时间、随机请求 ID、会话 ID 的哈希前缀、事件和计数。退出全部 Suggest 进程后可删除该文件以清空统计。用 `CODEX_SUGGEST=0` 启动可同时关闭预测和新增记录。
+
 <a name="verify"></a>
 
 ## 4. 原理和验证
@@ -88,6 +114,7 @@ fi
 构建后可以独立重跑以下验证。终端测试使用临时 HOME、伪终端和回环地址上的模拟服务，检查按键、编辑及回车前不发送。更新测试使用临时版本缓存。两个测试都不需要真实模型凭证。
 
 ```sh
+python3 -B tests/test_stats.py
 python3 -B tests/test_update.py
 python3 -B tests/test_terminal.py
 ```

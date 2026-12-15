@@ -6,7 +6,7 @@
 
 在 Codex 终端预览下一条消息。按 **Tab** 或 **→** 接受草稿，编辑后按 **Enter** 发送，按 **Esc** 放弃。
 
-[构建指南](GUIDE.md#setup) · [使用与卸载](GUIDE.md#usage) · [测试说明](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)
+[构建指南](GUIDE.md#setup) · [使用与卸载](GUIDE.md#usage) · [Token 用量](GUIDE.md#stats) · [测试说明](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)
 
 </div>
 
@@ -32,6 +32,8 @@
 > [!IMPORTANT]
 > 每个符合条件的回合最多会向当前模型提供商多发一次包含会话上下文的采样请求，可能产生费用。即使最后没有显示建议，采样也可能已经发生。建议不代表用户授权。
 
+**想知道建议多用了多少 token？** 用 [`codex-suggest stats`](GUIDE.md#stats) 查看建议的输入、缓存命中、输出和接受率。缺少用量的请求会单独标出。
+
 ## 设计原理
 
 1. **识别有效回合。** [tui.patch](tui.patch) 监听前台主会话的 `TurnStarted` 和 `TurnCompleted`。只有观察到同一轮开始并成功结束，且输入框为空、没有弹窗、未启用 Vim 模式时，才启动预测。
@@ -50,6 +52,8 @@ codex-suggest/
 │   └── rustc-link       编译时为指定目标选择链接器
 ├── tui.patch            主会话事件和输入框接入点
 ├── suggestion.rs        采样、取消、重绘和按键处理
+├── usage.rs             记录本地采样事件和 token 数
+├── stats.py             统计覆盖率、会话用量和接受率
 ├── filter.rs            候选文本过滤
 └── tests/               Rust 单元测试和 Python 终端测试
 ```

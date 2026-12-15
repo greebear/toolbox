@@ -13,6 +13,7 @@ if [[ $(uname -s) != Darwin || $(uname -m) != arm64 ]]; then
 fi
 mkdir -p .build/bin
 python3 -B tests/test_hosts.py
+python3 -B tests/test_stats.py
 bin/fetch-hosts .build/deps
 rustc --test tests/suggestion.rs -o .build/check
 .build/check
@@ -54,7 +55,7 @@ patch -p1 -F0 < "$root/tui.patch"
 dir=tui/src/bottom_pane/chat_composer
 mkdir -p "$dir/suggestion"
 cp "$root/suggestion.rs" "$dir/"
-cp "$root/filter.rs" "$dir/suggestion/"
+cp "$root/filter.rs" "$root/usage.rs" "$dir/suggestion/"
 cp "$root/tests/composer.rs" "$dir/suggestion/tests.rs"
 export RUSTC_WRAPPER="$root/bin/rustc-link"
 export CODEX_SUGGEST_LLD="$(rustc --print sysroot)/lib/rustlib/aarch64-apple-darwin/bin/gcc-ld/ld64.lld"
@@ -69,6 +70,7 @@ cd "$root"
 stage=$(mktemp -d "$root/.build/candidate.XXXXXX")
 mkdir -p "$stage/bin" "$stage/.build/bin"
 cp bin/codex-suggest "$stage/bin/"
+cp stats.py "$stage/"
 for host in codex-code-mode-host codex-exec-server; do
     cp ".build/deps/$host" "$stage/.build/bin/"
 done
