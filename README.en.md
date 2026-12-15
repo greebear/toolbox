@@ -48,9 +48,12 @@ Preview a follow-up in Codex CLI. Press Tab to edit it, Enter to send, or Esc to
 
 ### [Terminal Demo](terminal-demo/README.en.md)
 
-**Update a command without re-recording.** Edit the YAML and render a GIF offline with keycaps, highlights and zoom.
+Turn YAML into a terminal GIF for your README. **Offline rendering · 0 tokens.**
 
-The [8.25-second demo](terminal-demo/README.en.md#size) weighs **147 KiB**, **70.3% smaller** than encoding every frame in full.
+- Renderer peak memory · 696 → 248 MiB **(−64%)**
+- Delta-encoded GIF · 494 → 147 KiB **(−70.3%)**
+
+[Renderer and encoding benchmarks](terminal-demo/README.en.md#size)
 
 [Quick start](terminal-demo/GUIDE.en.md#setup) · [Agent prompt](terminal-demo/GUIDE.en.md#agent)
 

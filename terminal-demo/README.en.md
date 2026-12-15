@@ -4,18 +4,20 @@
 
 [← Toolbox](../README.en.md) · [简体中文](README.md) · **English**
 
-**Keep terminal demos in sync with your code.** When a command changes, edit one line of YAML and render your README GIF again.
+Generate terminal GIFs for READMEs and technical guides from YAML. Script typing, keycaps, highlights and zoom.
 
 [Quick start](GUIDE.en.md#setup) · [Step reference](GUIDE.en.md#steps) · [Agent prompt](GUIDE.en.md#agent)
 
 </div>
 
-**Node.js** reads the YAML, **`@napi-rs/canvas`** draws the terminal, keycaps and highlights, and **`gifenc`** marks unchanged pixels as transparent. Review the script alongside your code. After setup, rendering works offline without screen capture or model calls.
+**Offline rendering · 0 tokens.** The original scripts and Terminal Demo both render locally without calling a model.
 
-> [!TIP]
-> **8.25 seconds · 147 KiB · [70.3% smaller than full-frame encoding](#size)**
->
-> The demo zooms in on the test result, then frames the build size in blue. Adjust both effects in [YAML](examples/demo.yaml).
+| Local benchmark | Before | After | Savings |
+|---|---:|---:|---:|
+| Peak memory · original vs. optimized renderer | 696 MiB | 248 MiB | **64%** |
+| GIF size · full frames vs. delta frames | 494 KiB | 147 KiB | **70.3%** |
+
+[How we measured](#size) · The memory test produced byte-identical files. The encoding test preserved every pixel and frame duration.
 
 ![Zoom in on passing tests and frame the build artifact](../assets/terminal-demo.gif)
 
@@ -45,9 +47,13 @@ steps:
 ```
 
 <a name="size"></a>
-## How the GIF stays small
+## How we measured the improvements
 
-Typing one character leaves most of the terminal unchanged. The [renderer](src/render.js) writes the first frame in full. In later frames, transparent pixels let the player keep the previous content.
+The original demos used custom JavaScript for each animation. Terminal Demo moves timing and content into version-controlled [YAML](examples/demo.yaml). Node.js runs the timeline, `@napi-rs/canvas` draws the terminal, and `gifenc` encodes the GIF.
+
+**Peak memory.** We rendered the same [Codex Suggest demo](../assets/codex-suggest-demo.gif) twice on one Mac and measured peak resident memory with `/usr/bin/time -l`. The original script copied pixel data for each frame in a synchronous loop. Reading canvas pixels directly and yielding between frames cut peak memory by **448 MiB**. Terminal Demo uses both changes.
+
+**GIF size.** The original scripts already supported delta encoding. For this separate test, we compared full and delta frames in the current renderer. Delta frames mark unchanged pixels as transparent so the player can reuse the preceding image.
 
 | Same script, two encodings | Full frames | Delta frames | Size reduction |
 |---|---:|---:|---:|
@@ -58,7 +64,7 @@ The local comparison used the same 1000 × 462 canvas, palette and timing. Only 
 
 ## Rendering design
 
-The [timeline](src/timeline.js) types one grapheme at a time and holds a single frame during pauses. The [renderer](src/render.js) reuses the background, reads canvas pixels directly and yields to the event loop between frames to reduce temporary memory use. Zoom adjusts to fit the selected line.
+The [timeline](src/timeline.js) types one grapheme at a time and holds a single frame during pauses. The [renderer](src/render.js) reuses the background and adjusts zoom to fit the selected line.
 
 ```text
 terminal-demo/

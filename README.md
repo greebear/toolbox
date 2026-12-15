@@ -48,9 +48,12 @@
 
 ### [Terminal Demo](terminal-demo/README.md)
 
-**命令改了，演示不用重录。** 改几行 YAML，离线生成带按键提示、框选和缩放的 GIF。
+用 YAML 生成适合 README 的终端演示 GIF。**离线渲染，0 Token。**
 
-[完整示例](terminal-demo/README.md#size)播放 8.25 秒，仅 **147 KiB**，比逐帧完整编码小 **70.3%**。
+- 渲染优化后，峰值内存 **降低 64%**（696 → 248 MiB）。
+- 启用差分编码，示例 GIF **缩小 70.3%**（494 → 147 KiB）。
+
+[查看渲染与编码两组对照测试](terminal-demo/README.md#size)
 
 [快速开始](terminal-demo/GUIDE.md#setup) · [AI 提示词](terminal-demo/GUIDE.md#agent)
 
