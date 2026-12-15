@@ -8,9 +8,12 @@ Codex Suggest 在终端里为下一轮对话起草一条建议。按 **Tab** 或
 
 [构建指南](GUIDE.md#setup) · [使用与卸载](GUIDE.md#usage) · [测试说明](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)
 
-## 从建议到发送
+![放大输入框查看 Tab 接受建议、补充跨年测试条件、Enter 发送和 Esc 放弃下一条建议](../assets/codex-suggest-demo.gif)
 
-假设 Codex 刚刚修复了一个日期解析问题。下面是一次可能的交互，实际建议取决于会话上下文。
+*12.5 秒循环演示。根据本地 Codex Suggest 会话重绘，模型回复为模拟数据，缩放和按键提示为演示效果。*
+
+<details>
+<summary>查看逐步操作说明</summary>
 
 | 你的操作 | 输入框里的内容 | 是否发送 |
 | --- | --- | --- |
@@ -18,6 +21,9 @@ Codex Suggest 在终端里为下一轮对话起草一条建议。按 **Tab** 或
 | 按 Tab | 可编辑草稿「补一条回归测试」 | 否 |
 | 补充边界条件 | 「补一条回归测试，覆盖跨年日期」 | 否 |
 | 按 Enter | 将编辑后的完整消息交给 Codex | 是 |
+| 按 Esc 放弃下一条建议 | 输入框恢复为空，未发送新消息 | 否 |
+
+</details>
 
 **适用范围**　这是基于 Codex CLI 0.177.4 的第三方构建，面向 Apple Silicon Mac。独立命令与原版共用登录和会话，保留原版 `codex`。
 

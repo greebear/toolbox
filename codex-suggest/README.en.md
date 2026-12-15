@@ -8,9 +8,12 @@ Codex Suggest drafts a follow-up in your terminal. Press **Tab** or **→** to a
 
 [Build](GUIDE.en.md#setup) · [Usage and removal](GUIDE.en.md#usage) · [Tests](GUIDE.en.md#verify) · [Agent prompt](GUIDE.en.md#agent)
 
-## From suggestion to message
+![Zoom into the Codex composer as Tab accepts a draft, Enter sends the edit and Esc dismisses the next suggestion](../assets/codex-suggest-demo.en.gif)
 
-Suppose Codex just fixed a date parser. Here is one possible exchange. Suggestions depend on your conversation.
+*12.5-second loop · Recreated from a local Codex Suggest session with mock responses. Zoom and key hints are added for the demo.*
+
+<details>
+<summary>Read the interaction step by step</summary>
 
 | Action | Composer | Sent? |
 | --- | --- | --- |
@@ -18,6 +21,9 @@ Suppose Codex just fixed a date parser. Here is one possible exchange. Suggestio
 | Press Tab | Editable draft “Add a regression test” | No |
 | Specify the edge case | “Add a regression test for dates across New Year” | No |
 | Press Enter | Codex receives the complete edited message | Yes |
+| Press Esc on the next suggestion | The composer returns to its empty state | No |
+
+</details>
 
 **Compatibility** · A third-party build of Codex CLI 0.177.4 for Apple Silicon Macs. The separate launcher shares login and sessions with the original `codex` command, which remains available.
 
