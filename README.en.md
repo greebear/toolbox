@@ -6,7 +6,7 @@
 
 Developer tools you can run yourself or set up with a coding agent.
 
-<sub>Select a tool or its preview to see the full terminal demo.</sub>
+<sub>Click a tool name or GIF to watch the full terminal demo.</sub>
 
 </div>
 
@@ -23,7 +23,7 @@ Commit with the right email when you switch projects. Git picks the profile from
 </td>
 <td width="58%" valign="middle">
 
-[![Two projects, two commit emails](assets/git-identity-preview.png)](git-identity/README.en.md)
+[![Two projects, two commit emails](assets/git-identity-preview.gif)](git-identity/README.en.md)
 
 </td>
 </tr>
@@ -39,7 +39,7 @@ Preview a follow-up in Codex CLI. Press Tab to edit it, Enter to send, or Esc to
 </td>
 <td width="58%" valign="middle">
 
-[![A grey suggestion and the draft after Tab and editing](assets/codex-suggest-preview.en.png)](codex-suggest/README.en.md)
+[![A grey suggestion and the draft after Tab and editing](assets/codex-suggest-preview.en.gif)](codex-suggest/README.en.md)
 
 </td>
 </tr>

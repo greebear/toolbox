@@ -6,7 +6,7 @@
 
 开发工具集，附源码、操作指南和可直接交给 AI 的配置步骤。
 
-<sub>点击工具名或预览图，查看完整终端演示。</sub>
+<sub>点击工具名或动图，查看完整终端演示。</sub>
 
 </div>
 
@@ -23,7 +23,7 @@
 </td>
 <td width="58%" valign="middle">
 
-[![切换仓库，同一条 Git 命令返回不同的提交邮箱](assets/git-identity-preview.png)](git-identity/README.md)
+[![切换仓库，同一条 Git 命令返回不同的提交邮箱](assets/git-identity-preview.gif)](git-identity/README.md)
 
 </td>
 </tr>
@@ -39,7 +39,7 @@
 </td>
 <td width="58%" valign="middle">
 
-[![按 Tab 接受灰色建议，再补充跨年测试条件](assets/codex-suggest-preview.png)](codex-suggest/README.md)
+[![按 Tab 接受灰色建议，再补充跨年测试条件](assets/codex-suggest-preview.gif)](codex-suggest/README.md)
 
 </td>
 </tr>

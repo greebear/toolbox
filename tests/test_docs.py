@@ -34,7 +34,7 @@ class DocsTest(unittest.TestCase):
                     rows = [row for row in re.findall(r"<tr>(.*?)</tr>", text, re.S) if target in row]
                     self.assertEqual(len(rows), 1)
                     self.assertIn(f"]({tool}/GUIDE{suffix}.md#agent)", rows[0])
-                    self.assertRegex(rows[0], r"\[!\[[^]]+\]\(assets/[^)]+\)\]" + re.escape(target))
+                    self.assertRegex(rows[0], r"\[!\[[^]]+\]\(assets/[^)]+\.gif\)\]" + re.escape(target))
 
     def test_default_language(self):
         """检查默认文档使用中文，英文切换后仍指向同语言的指南。"""
@@ -91,6 +91,10 @@ class DocsTest(unittest.TestCase):
                     if path.suffix in formats:
                         with path.open("rb") as resource:
                             self.assertTrue(resource.read(12).startswith(formats[path.suffix]), link)
+                            if guide == "README" and path.suffix == ".gif":
+                                data = resource.read()
+                                self.assertIn(b"NETSCAPE2.0\x03\x01\x00\x00", data, link)
+                                self.assertGreater(data.count(b"\x21\xf9\x04"), 1, link)
 
     def test_vector_assets(self):
         """确保所有 SVG 可以缩放，不嵌入脚本或外部图片。"""

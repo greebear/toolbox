@@ -9,7 +9,7 @@ Small fixes, translations, and standalone tools are welcome. Pick one change per
 1. Use a short directory name such as `git-identity`. Keep source, tests, and setup instructions together.
 2. Document prerequisites, side effects, costs, verification, and undo steps. Include a copyable agent prompt and a manual path.
 3. Use `README.md` and `GUIDE.md` for Simplified Chinese by default. Use `.en.md` for English. Lead with the use case and setup links. Explain design decisions, limits and the code layout below the overview. Keep installation and recovery steps in the two GUIDE files. Translate prose and agent prompts. Keep `sh` and `ini` blocks identical. Link each translation to its own language.
-4. Add one row per tool to both homepages. Keep the description and guide links on the left. Link a tightly cropped terminal preview on the right to the matching tool README. Use a short demo on the tool page and keep the project logo independent of the catalog.
+4. Add one row per tool to both homepages. Keep the description and guide links on the left. On the right, link a short, looping GIF of the key interaction to the matching tool README. Use a short demo on the tool page and keep the project logo independent of the catalog.
 5. [Documentation tests](tests/test_docs.py) discover tools by looking for `GUIDE.md` in top-level directories and check both languages. Add an isolated test for the tool to [Checks](.github/workflows/checks.yml).
 
 ## Check locally
