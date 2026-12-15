@@ -19,7 +19,9 @@ The changelog also covers `perf`, `revert` and `docs`. Routine `ci`, `test` and 
 ## Publishing
 
 1. After [Checks](.github/workflows/checks.yml) passes on `main`, [Release](.github/workflows/release.yml) uses Release Please to open or update a release PR.
-2. Review the version, notes and compatibility. Keep the generated branch, labels and PR body structure. Leave the PR open to defer publication.
-3. Merge the release PR. Once checks pass again on `main`, the bot creates a `vX.Y.Z` tag and publishes a [GitHub Release](https://github.com/greebear/toolbox/releases).
+2. The release branch runs naming checks and the full suite separately. Automatic publishing requires a single verified, signed commit by `github-actions[bot]` from this repository’s `release-please--branches--main` branch, based directly on current main. The title must match `chore(main): release X.Y.Z`. The change must cover exactly `CHANGELOG.md`, `version.txt` and `.release-please-manifest.json`.
+3. [Maintainer gate](.github/workflows/maintainers.yml) merges the checked SHA automatically. After the full suite passes again on main, the bot creates the `vX.Y.Z` tag and [GitHub Release](https://github.com/greebear/toolbox/releases).
 
-The repository must allow Actions to create PRs. The workflow uses the built-in token and never approves or merges its own PR. Bot-created PRs may not start other workflows automatically. Verify this before requiring checks. Inspect [Release runs](https://github.com/greebear/toolbox/actions/workflows/release.yml) and rerun failed jobs after resolving permissions. Disable Release to pause publishing.
+Allow Actions to create PRs. External contributions require review before entering main. A PR created with the built-in token may show a run awaiting authorization. The release workflow separately dispatches read-only Checks. Verify the three required checks on the same commit.
+
+To pause publishing, disable Release and cancel active release runs. Inspect [Release runs](https://github.com/greebear/toolbox/actions/workflows/release.yml) before resuming. If the bot branch falls behind with no change to the release notes, wait for the next releasable change to refresh it. Do not push extra commits to the release branch.

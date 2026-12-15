@@ -56,4 +56,16 @@ The required **PR naming** check runs again on title edits. Only the repository'
 1. Branch from current main and keep each PR focused. Reproduce bugs with a failing test before fixing them. The same rules apply to people and agents. Authors verify every change.
 2. [Checks](.github/workflows/checks.yml) always verifies code quality, secrets and bilingual docs. PRs test all affected tools. Documentation and images alone skip tool tests. Shared code, unknown directories, main and manual runs trigger the full suite.
 3. Trace inputs to results, including related callers and failures. Check defaults, redaction and recovery for changes involving identity, configuration, costs or logs. Consult [lessons](LESSONS.en.md). Give a location, reproduction steps and acceptance criteria for blocking feedback.
-4. Resolve discussions and pass required checks before merging. Use Squash Merge only and follow [release conventions](RELEASING.en.md). Review workflows and dependencies before authorizing external runs. Require one approval once a second maintainer has write access.
+4. Resolve discussions and pass required checks before merging. Use Squash Merge only and follow [release conventions](RELEASING.en.md). Review workflows and dependencies before authorizing external runs.
+
+### Who can approve and merge
+
+**Add or remove maintainers** by opening a PR against the [maintainer list](.github/maintainers.yml). Use one GitHub login per line in the form `  - username` without @. The repository owner always qualifies. Changes take effect on main only. Update renamed accounts promptly. Maintainers can contribute from their own forks and review PRs without repository write access.
+
+| Change | Requirement for Maintainer review |
+| --- | --- |
+| Regular code and documentation | Owner or maintainer opens a PR from their own repository or approves another contributor’s PR |
+| Roster, workflows, review scripts, shared tests, release configuration and other [protected paths](.github/scripts/maintainers.py) | Only the owner can submit or approve these changes for merge |
+| Release Please PR | Only [verified release PRs](RELEASING.en.md) from the bot merge automatically |
+
+Use **Review changes → Approve**. Comments do not count. New commits require fresh approval. Code PRs squash automatically once checks pass, the branch is current with main and discussions are resolved. Terminal Demo Dependabot patches follow [separate checks](terminal-demo/GUIDE.en.md). If a PR is still waiting after discussions are resolved, select main under **Actions → Maintainer gate → Run workflow** to recheck open PRs and merge eligible changes.

@@ -56,4 +56,16 @@ python3 -B scripts/pr_naming.py fix/git-identity-email 'fix(git-identity): 修�
 1. 从最新 main 建分支，一个 PR 解决一个问题。修复先复现并写失败测试，再修改实现。人和 AI 遵守相同规则，提交者负责复核每一处变更。
 2. [Checks](.github/workflows/checks.yml) 每次检查代码、敏感信息和双语文档。PR 按目录执行工具测试，跨工具改动取并集。纯文档和图片跳过工具测试。公共代码、新目录、main 和手动运行执行全套。
 3. 评审人沿用户输入到最终结果核对行为、同类调用方和失败路径。涉及身份、配置、费用或日志时，核对默认值、脱敏和撤销。对照 [研发经验](LESSONS.md) 检查已有风险。阻塞意见给出文件位置、复现步骤和通过标准。
-4. 解决所有讨论并通过必需检查后合并，仅允许 Squash Merge，遵循[发布约定](RELEASING.md)。收到外部 PR 时先检查工作流和依赖，再决定是否允许运行。仅有一位维护者时不强制他人批准，增加有写权限的维护者后再启用一人审批。
+4. 解决所有讨论并通过必需检查后合并，仅允许 Squash Merge，遵循[发布约定](RELEASING.md)。收到外部 PR 时先检查工作流和依赖，再决定是否允许运行。
+
+### 谁可以批准和合并
+
+**新增或移除维护者**只需向 [维护者名单](.github/maintainers.yml) 提交 PR。每行按 `  - username` 填写 GitHub 登录名，不加 @。仓库所有者始终有权限。名单仅在合入 main 后生效，账号改名时请及时更新。维护者可以通过自己的 fork 贡献和评审，无需仓库写权限。
+
+| 变更 | Maintainer review 通过条件 |
+| --- | --- |
+| 普通代码和文档 | 所有者或维护者从自己的仓库提 PR，或由其中一人批准其他人的 PR |
+| 名单、工作流、审批脚本、公共测试和发布配置等[受保护路径](.github/scripts/maintainers.py) | 仅所有者本人提交或批准 |
+| Release Please 发布 PR | 仅[符合发布规则](RELEASING.md)的机器人 PR 自动合并 |
+
+请使用 **Review changes → Approve**。评论不算批准，追加提交后须重新批准。代码 PR 通过检查、同步 main 并解决讨论后自动 Squash Merge。Terminal Demo 的 Dependabot 补丁遵循[独立校验规则](terminal-demo/GUIDE.md)。若解决讨论后仍在等待，可在 **Actions → Maintainer gate → Run workflow** 选择 main 重新检查所有开放 PR，符合条件的 PR 会自动合并。
