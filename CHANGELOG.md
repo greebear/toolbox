@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/greebear/toolbox/compare/v0.1.2...v0.1.3) (2026-12-15)
+
+
+### 修复 / Fixes
+
+* **codex-suggest:** 从首次记录建议请求的回合统计主会话用量 ([#16](https://github.com/greebear/toolbox/issues/16)) ([8c9c340](https://github.com/greebear/toolbox/commit/8c9c340504a51e6ca2d100fa70fe82baf516b93c))
+
 ## [0.1.2](https://github.com/greebear/toolbox/compare/v0.1.1...v0.1.2) (2026-12-15)
 
 
