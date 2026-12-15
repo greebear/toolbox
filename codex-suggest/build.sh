@@ -52,14 +52,15 @@ for file in "${files[@]}"; do
     if [[ ! -f "$file.orig" ]]; then cp "$file" "$file.orig"; fi
     cp "$file.orig" "$file"
 done
-patch -p1 -F0 < "$root/tui.patch"
+patch -p1 -F0 <"$root/tui.patch"
 dir=tui/src/bottom_pane/chat_composer
 mkdir -p "$dir/suggestion"
 cp "$root/suggestion.rs" "$dir/"
 cp "$root/filter.rs" "$root/usage.rs" "$dir/suggestion/"
 cp "$root/tests/composer.rs" "$dir/suggestion/tests.rs"
 export RUSTC_WRAPPER="$root/bin/rustc-link"
-export CODEX_SUGGEST_LLD="$(rustc --print sysroot)/lib/rustlib/aarch64-apple-darwin/bin/gcc-ld/ld64.lld"
+CODEX_SUGGEST_LLD="$(rustc --print sysroot)/lib/rustlib/aarch64-apple-darwin/bin/gcc-ld/ld64.lld"
+export CODEX_SUGGEST_LLD
 # 关闭跨 crate 链接时优化，保留 Release 优化和官方更新检查。
 if [[ ${1:-} == --prepare-only ]]; then
     echo "补丁与依赖准备完成，尚未编译。"

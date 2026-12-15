@@ -32,3 +32,29 @@ git diff --check
 ## 发布前
 
 在本机检查 `git diff --cached`、`git var GIT_AUTHOR_IDENT` 和 `git var GIT_COMMITTER_IDENT`。示例使用虚构数据。不要在 Issue 或提交中附带凭证、内部域名、个人路径、日志或编译产物。保留上游版权声明。
+
+## 编码规范
+
+每个工具独立维护源码、测试和使用说明。新增工具时更新 [测试范围](scripts/checks.py)、[CI](.github/workflows/checks.yml) 和 [负责人](.github/CODEOWNERS)。行为变更同步中英文文档。公共接口说明输入、输出、失败方式和副作用。
+
+| 范围 | 规则 |
+| --- | --- |
+| Python | Ruff 0.9.5，110 列。解析与文件读写分开，缺失数据不能当作零。 |
+| Rust | rustfmt，Edition 2024。显式处理错误和取消，异步结果写回前检查所属会话。补丁模块按文件格式化。 |
+| Bash | shfmt 3.10.0，4 空格，ShellCheck 0.10.0。引用路径，保留失败退出码，写配置前提供恢复方式。 |
+| JavaScript | Node.js 22+，2 空格。提交依赖锁文件，运行语法检查与离线测试。 |
+
+备好上述工具后，在仓库根目录执行。需要自动排版时加 `--fix`，提交前检查差异。
+
+```sh
+python3 -B scripts/checks.py
+python3 -B tests/test_checks.py
+gitleaks git --redact --no-banner .
+```
+
+## 提交与评审
+
+1. 从最新 main 建分支，一个 PR 解决一个问题。修复先复现并写失败测试，再修改实现。人和 AI 遵守相同规则，提交者负责复核每一处变更。
+2. [Checks](.github/workflows/checks.yml) 每次检查代码、敏感信息和双语文档。PR 按目录执行工具测试，跨工具改动取并集。纯文档和图片跳过工具测试。公共代码、新目录、main 和手动运行执行全套。
+3. 评审人沿用户输入到最终结果核对行为、同类调用方和失败路径。涉及身份、配置、费用或日志时，核对默认值、脱敏和撤销。对照 [研发经验](LESSONS.md) 检查已有风险。阻塞意见给出文件位置、复现步骤和通过标准。
+4. 解决所有讨论并通过必需检查后合并，建议 Squash 并遵循[发布约定](RELEASING.md)。收到外部 PR 时先检查工作流和依赖，再决定是否允许运行。仅有一位维护者时不强制他人批准，增加有写权限的维护者后再启用一人审批。

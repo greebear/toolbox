@@ -1,4 +1,5 @@
 """用合成采样事件验证 CLI 聚合，不启动 Codex 或访问真实账户。"""
+
 import json
 import os
 from pathlib import Path
@@ -25,8 +26,9 @@ class StatsTest(unittest.TestCase):
             if rows:
                 path.write_text("".join(json.dumps(row) + "\n" for row in rows))
             env = dict(HOME=tmp, CODEX_HOME=tmp, PATH=os.environ["PATH"])
-            proc = subprocess.run([CLI, "stats", "--json", *args], env=env, capture_output=True,
-                                  text=True, timeout=6)
+            proc = subprocess.run(
+                [CLI, "stats", "--json", *args], env=env, capture_output=True, text=True, timeout=6
+            )
             if bad:
                 self.assertNotEqual(proc.returncode, 0)
                 self.assertNotIn("private-data", proc.stderr)
@@ -41,8 +43,10 @@ class StatsTest(unittest.TestCase):
         rows += events("b", input=50, cached=0, output=1)
         s = self.run_stats(rows + rows)
         self.assertTrue(s["complete"])
-        self.assertEqual([s[k] for k in ("attempts", "measured", "shown", "accepted")], [2,2,1,1])
-        self.assertEqual([s[k] for k in ("input", "cached", "uncached", "output", "total")], [150,80,70,6,156])
+        self.assertEqual([s[k] for k in ("attempts", "measured", "shown", "accepted")], [2, 2, 1, 1])
+        self.assertEqual(
+            [s[k] for k in ("input", "cached", "uncached", "output", "total")], [150, 80, 70, 6, 156]
+        )
         self.assertEqual(s["tokens_per_accept"], 156)
 
     def test_partial(self):

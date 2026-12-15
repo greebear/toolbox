@@ -1,4 +1,5 @@
 """用本地合成的累计快照验证建议占比与终端高亮。"""
+
 import datetime
 import hashlib
 import json
@@ -17,10 +18,13 @@ from test_stats import CLI, events
 
 def snapshot(n, cached, output, age=0):
     """构建指定时间的累计用量，只使用虚构数字。"""
-    stamp = datetime.datetime.fromtimestamp(time.time()-age, datetime.timezone.utc).isoformat()
-    usage = dict(input_tokens=n, cached_input_tokens=cached, output_tokens=output, total_tokens=n+output)
-    return dict(timestamp=stamp, type="event_msg",
-                payload=dict(type="token_count", info=dict(total_token_usage=usage)))
+    stamp = datetime.datetime.fromtimestamp(time.time() - age, datetime.timezone.utc).isoformat()
+    usage = dict(input_tokens=n, cached_input_tokens=cached, output_tokens=output, total_tokens=n + output)
+    return dict(
+        timestamp=stamp,
+        type="event_msg",
+        payload=dict(type="token_count", info=dict(total_token_usage=usage)),
+    )
 
 
 class ShareTest(unittest.TestCase):
@@ -55,16 +59,15 @@ class ShareTest(unittest.TestCase):
     def test_weighted(self):
         """先加总再相除，按会话去重，忽略无关会话，支持归档目录。"""
         first = snapshot(100, 80, 2)
-        a = self.session(events("a", input=100, cached=80, output=5),
-                         [first, first, snapshot(200, 128, 7)])
+        a = self.session(events("a", input=100, cached=80, output=5), [first, first, snapshot(200, 128, 7)])
         self.session(events("b", input=4, cached=1, output=1), [snapshot(80, 50, 3)], "archived_sessions")
         self.session([], [snapshot(10000, 0, 10)])
         data = self.stats("--by-session")
         self.assertEqual(data["combined_total"], 400)
-        self.assertAlmostEqual(data["suggest_share"], 110/400)
-        self.assertAlmostEqual(data["uncached_input_share"], 23/125)
-        self.assertAlmostEqual(data["overhead"], 110/290)
-        self.assertAlmostEqual(data["sessions"][a]["suggest_share"], 105/312)
+        self.assertAlmostEqual(data["suggest_share"], 110 / 400)
+        self.assertAlmostEqual(data["uncached_input_share"], 23 / 125)
+        self.assertAlmostEqual(data["overhead"], 110 / 290)
+        self.assertAlmostEqual(data["sessions"][a]["suggest_share"], 105 / 312)
         plain = self.stats("--by-session", text=True)
         self.assertIn("27.50%", plain.splitlines()[0])
         self.assertIn("33.65%", plain)
@@ -90,8 +93,10 @@ class ShareTest(unittest.TestCase):
 
     def test_window(self):
         """跨时间边界只用区间内的增量，缓存缺失时仅隐藏相应比例。"""
-        self.session(events("a", input=9, cached=None, output=1),
-                     [snapshot(100, 50, 5, age=100000), snapshot(188, 85, 7)])
+        self.session(
+            events("a", input=9, cached=None, output=1),
+            [snapshot(100, 50, 5, age=100000), snapshot(188, 85, 7)],
+        )
         data = self.stats("--days", "1")
         self.assertEqual(data["main_total"], 90)
         self.assertEqual(data["suggest_share"], 0.1)
@@ -116,8 +121,9 @@ class ShareTest(unittest.TestCase):
 
     def test_reset(self):
         """累计值倒退时不可将最后的快照当作完整用量。"""
-        self.session(events("a", input=10, cached=0, output=1),
-                     [snapshot(300, 100, 15), snapshot(200, 50, 10)])
+        self.session(
+            events("a", input=10, cached=0, output=1), [snapshot(300, 100, 15), snapshot(200, 50, 10)]
+        )
         self.assertIsNone(self.stats()["suggest_share"])
 
 

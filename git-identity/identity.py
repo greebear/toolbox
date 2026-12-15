@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """按远程地址选择 Git 身份。默认预览，显式申请才写入用户目录。"""
+
 import argparse
 import os
 import re
@@ -66,12 +67,11 @@ def add_profile(folder, host, profile):
     file = "personal" if host == GITHUB else "work"
     for field, value in zip(("name", "email"), profile):
         git("config", "--file", folder / file, "user." + field, value)
-    patterns = (f"https://{host}/**", f"*@{host}:*/**",
-                f"ssh://*@{host}/**", f"ssh://*@{host}:*/**")
+    patterns = (f"https://{host}/**", f"*@{host}:*/**", f"ssh://*@{host}/**", f"ssh://*@{host}:*/**")
     with (folder / "after").open("a") as config:
         for pattern in patterns:
             config.write(f'\n[includeIf "hasconfig:remote.*.url:{pattern}"]\n')
-            config.write(f'    path = ~/.git-identity/{file}\n')
+            config.write(f"    path = ~/.git-identity/{file}\n")
 
 
 def original():

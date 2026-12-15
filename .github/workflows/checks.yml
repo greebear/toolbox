@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,23 +12,51 @@ permissions:
 jobs:
   checks:
     name: Docs and isolated tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Install pinned checks
+        run: |
+          python3 -m venv "$RUNNER_TEMP/quality"
+          bin="$RUNNER_TEMP/quality/bin"
+          "$bin/pip" install ruff==0.9.5 shellcheck-py==0.10.0.1
+          echo "$bin" >> "$GITHUB_PATH"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/mvdan/sh/releases/download/v3.10.0/shfmt_v3.10.0_linux_amd64 -o shfmt
+          echo "1f57a384d59542f8fac5f503da1f3ea44242f46dff969569e80b524d64b71dbc  shfmt" | sha256sum -c -
+          install shfmt "$bin/shfmt"
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz -o gl.tar.gz
+          echo "a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb  gl.tar.gz" | sha256sum -c -
+          tar xzf gl.tar.gz -C "$bin" gitleaks
+      - name: Scan commits for secrets
+        run: gitleaks git --redact --no-banner .
+      - name: Check code style and test selection
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || '' }}
+        run: |
+          python3 -B tests/test_checks.py
+          python3 -B scripts/checks.py
+          python3 -B scripts/checks.py --plan "$BASE" >> "$GITHUB_OUTPUT"
+          if [[ -n "$BASE" ]]; then git diff --check "$BASE" HEAD; fi
       - name: Check English and Chinese guides
         run: python3 -B tests/test_docs.py
       - name: Verify Git identity selection and recovery
+        if: steps.scope.outputs.git_identity == 'true'
         run: python3 -B git-identity/tests/test_identity.py
       - name: Check Codex Suggest scripts and archive validation
+        if: steps.scope.outputs.codex_suggest == 'true'
         run: |
           for file in codex-suggest/build.sh codex-suggest/bin/*; do bash -n "$file"; done
           python3 -B codex-suggest/tests/test_hosts.py
           python3 -B codex-suggest/tests/test_stats.py
           python3 -B codex-suggest/tests/test_shares.py
       - name: Render a terminal demo in isolation
+        if: steps.scope.outputs.terminal_demo == 'true'
         working-directory: terminal-demo
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
@@ -35,6 +64,7 @@ jobs:
           ./bin/terminal-demo render examples/demo.yaml -o "$RUNNER_TEMP/demo.gif"
           ./bin/terminal-demo render examples/preview.yaml -o "$RUNNER_TEMP/preview.gif"
       - name: Test the suggestion filter
+        if: steps.scope.outputs.codex_suggest == 'true'
         run: |
           rustc --test codex-suggest/tests/suggestion.rs -o "$RUNNER_TEMP/filter-tests"
           "$RUNNER_TEMP/filter-tests"

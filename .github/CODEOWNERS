@@ -1,0 +1,8 @@
+# 每个工具只列有写权限的维护者。后面的匹配优先。
+# List maintainers with write access. The last matching rule wins.
+*                 @greebear
+/git-identity/    @greebear
+/codex-suggest/   @greebear
+/terminal-demo/   @greebear
+/.github/         @greebear
+/scripts/         @greebear

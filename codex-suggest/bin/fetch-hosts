@@ -13,7 +13,7 @@ while read -r name digest; do
         mv "$file.tmp" "$file"
     fi
     echo "$digest  $file" | shasum -a 256 -c -
-    tar -xOzf "$file" "$binary" > "$name.tmp"
+    tar -xOzf "$file" "$binary" >"$name.tmp"
     chmod 755 "$name.tmp"
     mv "$name.tmp" "$name"
 done <<'HOSTS'

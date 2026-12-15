@@ -1,4 +1,5 @@
 """从临时目录调用命令，验证文件边界和动图。"""
+
 import subprocess
 import tempfile
 import unittest
@@ -13,7 +14,9 @@ class TerminalDemo(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "demo.yml"
-            source.write_text("steps:\n  - type: touch surprise\n  - key: Enter\n  - output: 完成\n  - focus: last\n    zoom: 1.4\n")
+            source.write_text(
+                "steps:\n  - type: touch surprise\n  - key: Enter\n  - output: 完成\n  - focus: last\n    zoom: 1.4\n"
+            )
             args = [CLI, "render", source.name]
             subprocess.run(args, cwd=root, check=True)
             data = (root / "demo.gif").read_bytes()
@@ -28,7 +31,9 @@ class TerminalDemo(unittest.TestCase):
         """验证错误配置不会生成半成品。"""
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "bad.yaml").write_text("steps: [{focus: 4}]")
-            result = subprocess.run([CLI, "render", "bad.yaml", "-o", "out.gif"], cwd=tmp, capture_output=True)
+            result = subprocess.run(
+                [CLI, "render", "bad.yaml", "-o", "out.gif"], cwd=tmp, capture_output=True
+            )
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(b"focus", result.stderr)
             self.assertFalse((Path(tmp) / "out.gif").exists())
