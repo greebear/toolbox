@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eu
+path=${BASH_SOURCE[0]}
+if [[ -L "$path" ]]; then path=$(readlink "$path"); fi
+root=$(cd "$(dirname "$path")/.." && pwd)
+export CODEX_SUGGEST=${CODEX_SUGGEST:-1}
+exec "$root/.build/bin/codex" --no-daemon "$@"

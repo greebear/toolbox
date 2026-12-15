@@ -1,0 +1,22 @@
+#!/bin/bash
+# 在指定缓存目录校验官方组件，固定版本必须与 build.sh 的补丁一致。
+set -euo pipefail
+export LC_ALL=C
+mkdir -p "$1"
+cd "$1"
+url=https://github.com/openai/codex/releases/download/rust-v0.177.4
+while read -r name digest; do
+    binary="$name-aarch64-apple-darwin"
+    file="$binary.tar.gz"
+    if [[ ! -f $file ]]; then
+        curl -fsSL --retry 2 "$url/$file" -o "$file.tmp"
+        mv "$file.tmp" "$file"
+    fi
+    echo "$digest  $file" | shasum -a 256 -c -
+    tar -xOzf "$file" "$binary" > "$name.tmp"
+    chmod 755 "$name.tmp"
+    mv "$name.tmp" "$name"
+done <<'HOSTS'
+codex-code-mode-host f9ee10240197b97e6a09ba7f6d02a0d4eb55aec8b56850837b20aeefbf019795
+codex-exec-server 19af8a7d78d6090afde3cf73ebd26e7e56941c3d40d3f0e5b11944086e212aa6
+HOSTS

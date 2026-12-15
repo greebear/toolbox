@@ -1,0 +1,116 @@
+--- a/tui/src/app/app_server_events.rs
++++ b/tui/src/app/app_server_events.rs
+@@ -475,6 +475,23 @@
+             }
+         }
+ 
++        // 只监听前台主线程的实时事件，忽略回放、辅助线程和其它会话。
++        if std::env::var_os("CODEX_SUGGEST").as_deref() == Some(std::ffi::OsStr::new("1"))
++            && let Some(id) = self.primary_thread_id
++            && self.chat_widget.thread_id() == Some(id)
++        {
++            let composer = self.chat_widget.suggestion_composer();
++            match &notification {
++                ServerNotification::TurnStarted(n) if n.thread_id == id.to_string() => {
++                    composer.start_suggestion_turn(&n.turn.id);
++                }
++                ServerNotification::TurnCompleted(n) if n.thread_id == id.to_string()
++                    && n.turn.status == codex_app_server_protocol::TurnStatus::Completed => {
++                    composer.finish_suggestion_turn(app_server_client.request_handle(), n.thread_id.clone(), &n.turn.id);
++                }
++                _ => {}
++            }
++        }
+         self.observe_sidebar_agent_event(&notification);
+         if let ServerNotification::ThreadStatusChanged(status) = &notification {
+             let _ = self.dynamic_tool_status_updates.send(status.clone());
+--- a/tui/src/app/input.rs
++++ b/tui/src/app/input.rs
+@@ -893,6 +893,12 @@
+             // with the composer focused and empty. In any other state, forward
+             // Esc so the active UI (e.g. status indicator, modals, popups)
+             // handles it.
++            if self.should_handle_backtrack_esc(key_event)
++                && self.chat_widget.suggestion_composer().suggestion_key(key_event)
++            {
++                tui.frame_requester().schedule_frame();
++                return;
++            }
+             if self.should_handle_backtrack_esc(key_event) {
+                 self.chat_widget.prepare_composer_sparkle_key(key_event);
+                 if key_event.kind == KeyEventKind::Press {
+--- a/tui/src/chatwidget.rs
++++ b/tui/src/chatwidget.rs
+@@ -998,6 +998,11 @@
+ }
+ 
+ impl ChatWidget {
++    /// 返回当前会话接收建议的输入框。
++    pub(crate) fn suggestion_composer(&mut self) -> &mut crate::bottom_pane::ChatComposer {
++        self.bottom_pane.suggestion_composer()
++    }
++
+     /// Stores or overwrites the cached nickname and role for a collab agent thread.
+     ///
+     /// Called by `App::upsert_agent_picker_thread` and `App::replace_chat_widget` to keep the
+--- a/tui/src/bottom_pane/mod.rs
++++ b/tui/src/bottom_pane/mod.rs
+@@ -378,6 +378,11 @@
+ }
+ 
+ impl BottomPane {
++    /// 仅供当前会话的建议功能访问输入框。
++    pub(crate) fn suggestion_composer(&mut self) -> &mut ChatComposer {
++        &mut self.composer
++    }
++
+     pub(crate) fn thread_view_id(&self) -> &crate::backend_id::ThreadViewId {
+         self.app_event_tx.view_id()
+     }
+--- a/tui/src/bottom_pane/chat_composer.rs
++++ b/tui/src/bottom_pane/chat_composer.rs
+@@ -440,6 +440,7 @@
+ mod completion_target;
+ pub(super) mod composer_layout;
+ mod draft_state;
++mod suggestion;
+ mod footer_state;
+ mod history_search;
+ mod image_paste;
+@@ -694,6 +695,8 @@
+     effort_observed: bool,
+     luna_reserve_active: bool,
+     attachments: AttachmentState,
++    suggestion: Option<tokio::sync::watch::Receiver<Option<String>>>,
++    suggestion_turn: Option<String>,
+     placeholder_text: String,
+     blocks_direct_input: bool,
+     is_task_running: bool,
+@@ -878,6 +881,8 @@
+             effort_observed: false,
+             luna_reserve_active: false,
+             attachments: AttachmentState::default(),
++            suggestion: None,
++            suggestion_turn: None,
+             placeholder_text,
+             blocks_direct_input: false,
+             is_task_running: false,
+@@ -3642,6 +3647,9 @@
+ 
+     /// Handle key event when no popup is visible.
+     fn handle_key_event_without_popup(&mut self, key_event: KeyEvent) -> (InputResult, bool) {
++        if self.suggestion_key(key_event) {
++            return (InputResult::None, true);
++        }
+         if let Some((result, redraw)) = self.handle_remote_image_selection_key(&key_event) {
+             return (result, redraw);
+         }
+@@ -5069,7 +5077,7 @@
+         }
+         if !options.unfocused && (!self.draft.input_enabled || textarea_is_empty) {
+             let text = if self.draft.input_enabled {
+-                self.placeholder_text.as_str().to_string()
++                self.visible_suggestion().unwrap_or_else(|| self.placeholder_text.clone())
+             } else {
+                 self.draft
+                     .input_disabled_placeholder

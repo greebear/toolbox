@@ -1,0 +1,8 @@
+#!/bin/bash
+# macOS 14 自带的旧 ld64 无法处理此 ARM64 大型调试二进制的长跳转。
+set -eu
+case " $* " in
+    *" --crate-name codex_tui "*" --test "*|*" --crate-name codex "*)
+        exec "$@" -C "link-arg=-fuse-ld=$CODEX_SUGGEST_LLD" ;;
+    *) exec "$@" ;;
+esac
