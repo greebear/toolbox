@@ -9,6 +9,8 @@ from pathlib import Path
 
 import updates
 
+RELEASE_BRANCH = "release-please--branches--main"
+RELEASE_BOT = "github-actions[bot]"
 CONTEXT = "Maintainer review"
 SENSITIVE = {
     ".github",
@@ -104,6 +106,25 @@ def automated_patch(pr, repo, base):
     return updates.ready(repo, branch, sha) and updates.candidate(repo, branch, sha, base) == pr["number"]
 
 
+def release(pr, repo, base, paths):
+    """核验发布分支、版本标题、签名提交及其唯一父提交，不执行候选代码。"""
+    if (
+        pr["user"]["login"] != RELEASE_BOT
+        or pr["head"]["repo"]["full_name"] != repo
+        or pr["head"]["ref"] != RELEASE_BRANCH
+        or pr["commits"] != 1
+        or paths != {".release-please-manifest.json", "version.txt", "CHANGELOG.md"}
+        or not re.fullmatch(r"chore\(main\): release [0-9]+\.[0-9]+\.[0-9]+", pr["title"])
+    ):
+        return False
+    commit = api("commits/" + pr["head"]["sha"])
+    return (
+        [parent["sha"] for parent in commit["parents"]] == [base]
+        and (commit["author"] or {}).get("login") == RELEASE_BOT
+        and commit["commit"]["verification"]["verified"] is True
+    )
+
+
 def authorize(pr, repo, base, people):
     """按实际变更文件和当前评审决定权限，不采信候选分支中的名单。"""
     number = pr["number"]
@@ -112,6 +133,11 @@ def authorize(pr, repo, base, people):
         return False
     reviews = pages(f"pulls/{number}/reviews?per_page=100")
     owner = repo.split("/")[0].lower()
+    if pr["user"]["login"] == RELEASE_BOT:
+        return (
+            release(pr, repo, base, names(records))
+            and not decisions(reviews, pr["head"]["sha"], people | {owner}, RELEASE_BOT)[1]
+        )
     if pr["user"]["login"] == updates.BOT and automated_patch(pr, repo, base):
         return not decisions(reviews, pr["head"]["sha"], people | {owner}, updates.BOT)[1]
     return allowed(pr, owner, people, names(records), reviews)
@@ -139,7 +165,8 @@ def publish(sha, approved):
 def checked(pr):
     """验证最新一次 Checks 成功且与当前 PR 来源一致，不依赖触发者声明。"""
     head = pr["head"]
-    path = f"actions/workflows/checks.yml/runs?event=pull_request&head_sha={head['sha']}&per_page=1"
+    event = "workflow_dispatch" if pr["user"]["login"] == RELEASE_BOT else "pull_request"
+    path = f"actions/workflows/checks.yml/runs?event={event}&head_sha={head['sha']}&per_page=1"
     runs = api(path)["workflow_runs"]
     return bool(runs) and (
         runs[0]["conclusion"] == "success"
@@ -160,8 +187,13 @@ def process(item, repo, base, people):
         return False
     publish(sha, approved)
     print(f"PR #{number}: authorized={approved}")
-    if not approved or pr["user"]["login"] == "github-actions[bot]" or not checked(pr):
+    if not approved or not checked(pr):
         return False
+    return try_merge(number, repo, base, sha, people)
+
+
+def try_merge(number, repo, base, sha, people):
+    """等待 GitHub 更新保护状态，并在合并前再次验证授权。"""
     for delay in (1, 3, 6):
         time.sleep(delay)
         fresh = api(f"pulls/{number}")
