@@ -10,14 +10,14 @@ Turn the latest Codex reply into an editable follow-up without typing from scrat
 
 </div>
 
-**14 drafts accepted from 51 suggestions · 4.72% more tokens than main usage.** A local snapshot on Dec 15, 2026 covered all 65 requests across four sessions. Accepting a draft leaves you in control of what gets sent.
+**15 drafts accepted from 54 suggestions · 10.84% more tokens than main usage.** A local snapshot on Dec 15, 2026 covered all 68 requests across five sessions. Accepting a draft leaves you in control of what gets sent.
 
 | Measured usage | Main only | Main + Suggest | Added by Suggest |
 |---|---:|---:|---:|
-| Total tokens | 161,983,351 | 169,622,532 | **+7,639,181** |
-| Uncached input tokens | 1,584,176 | 1,893,445 | **+309,269** |
+| Total tokens | 73,732,465 | 81,726,303 | **+7,993,838** |
+| Uncached input tokens | 761,201 | 1,150,286 | **+389,085** |
 
-Suggest accounted for **4.50%** of combined tokens. **95.95%** of its input came from cache. Both columns use the same sessions, which may include earlier turns before tracking began. [Check your own usage](GUIDE.en.md#stats)
+Suggest accounted for **9.78%** of combined tokens. **95.13%** of its input came from cache. Each session starts with the turn that triggered its first recorded suggestion request. [Check your own usage](GUIDE.en.md#stats)
 
 ![A grey suggestion and the draft after Tab and editing](../assets/codex-suggest-demo.en.gif)
 

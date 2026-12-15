@@ -82,15 +82,15 @@ fi
 
 ### How many extra tokens did Suggest use?
 
-**Suggest used 7,639,181 extra tokens across four sessions.** A seven-day snapshot on Dec 15, 2026 captured usage for all 65 requests. Of 51 suggestions shown, **14 were accepted as drafts (27.45%)**. Acceptance puts text in the editor. Only Enter sends it.
+**Suggest used 7,993,838 extra tokens across five sessions.** A seven-day snapshot on Dec 15, 2026 captured usage for all 68 requests. Of 54 suggestions shown, **15 were accepted as drafts (27.78%)**. Acceptance puts text in the editor. Only Enter sends it.
 
 | Highlighted metric | Calculation | Result |
 |---|---|---:|
-| Over main | 7,639,181 ÷ 161,983,351 main tokens | **+4.72%** |
-| Suggest share | 7,639,181 ÷ 169,622,532 combined tokens | **4.50%** |
-| Uncached input share | 309,269 ÷ 1,893,445 combined uncached input tokens | **16.33%** |
+| Over main | 7,993,838 ÷ 73,732,465 main tokens | **+10.84%** |
+| Suggest share | 7,993,838 ÷ 81,726,303 combined tokens | **9.78%** |
+| Uncached input share | 389,085 ÷ 1,150,286 combined uncached input tokens | **33.83%** |
 
-Suggest used 7,637,245 input tokens, including **7,327,976 cached (95.95%)**, plus 1,936 output tokens. The totals include requests that produced no visible suggestion. These ratios describe token usage, not billing. Earlier turns in resumed sessions can lower the reported share.
+Suggest used 7,991,842 input tokens, including **7,602,757 cached (95.13%)**, plus 1,996 output tokens. The totals include requests that produced no visible suggestion. These ratios describe token usage, not billing.
 
 **Check your own usage**
 
@@ -102,7 +102,9 @@ Rebuild and start or resume a session with the new binary. Run these commands fr
 ./bin/codex-suggest stats --json
 ```
 
-**Scope** covers sessions with a suggestion attempt in the selected period. The report matches session fingerprints to local files in `sessions/` and `archived_sessions/`. It subtracts the last cumulative `token_count` snapshot before the window from the latest one. Main usage includes all turns in the window, even those without suggestions. By default it includes the full main session history, which can predate tracking in resumed sessions. The report sums token counts before calculating percentages.
+**Scope** includes only sessions with requests in the selected period. For each session, counting starts with the entire turn that triggered the first recorded request. Later turns without suggestions count too. If tracking predates the selected window, only usage within the window counts. Percentages use pooled totals.
+
+The log records requests to the second, with no enablement timestamp. To locate the first turn, the report looks for a unique completion in that second or the preceding second, matches the start by turn ID and subtracts the preceding cumulative token count. Missing or ambiguous boundaries leave the share blank.
 
 `--by-session` highlights each session’s share at the start of its row. With `NO_COLOR=1` or redirected output, brackets replace color. JSON returns decimal fractions in `suggest_share`, `uncached_input_share` and `overhead`. Missing main usage, incomplete metering or a zero denominator yields `—` or JSON `null` for the affected metric. A filtered `NONE` or an Esc dismissal still counts toward measured usage.
 

@@ -129,19 +129,40 @@ def session_files(home, wanted):
     return paths
 
 
-def snapshots(path):
-    """逐行筛选主会话用量事件，不提取或输出聊天内容。"""
+def usage_events(path):
+    """从会话文件依次返回时间和用量或回合事件，不输出聊天内容。"""
+    kinds = ("token_count", "task_started", "task_complete")
     with path.open("rb") as stream:
         for line in stream:
-            if b'"token_count"' not in line or b'"event_msg"' not in line:
+            if b'"event_msg"' not in line or not any(
+                k in line for k in (b'"token_count"', b'"task_started"', b'"task_complete"')
+            ):
                 continue
             event = json.loads(line)
-            if event["type"] != "event_msg" or event["payload"]["type"] != "token_count":
-                continue
-            info = event["payload"].get("info")
-            if info is not None:
+            if event["type"] == "event_msg" and event["payload"]["type"] in kinds:
                 stamp = datetime.fromisoformat(event["timestamp"].replace("Z", "+00:00"))
-                yield stamp.timestamp(), info["total_token_usage"]
+                yield stamp.timestamp(), event["payload"]
+
+
+def boundaries(path, since, first):
+    """以首次请求对应回合前的累计值或更晚的查询窗口为基线，返回起止快照。"""
+    current = window = (0, 0, 0)
+    starts, matches = {}, []
+    for ts, row in usage_events(path):
+        if row["type"] == "token_count" and row.get("info") is not None:
+            current = checked_snapshot(row["info"]["total_token_usage"], current)
+            if ts < since:
+                window = current
+        elif row["type"] == "task_started" and row.get("turn_id"):
+            starts[row["turn_id"]] = current
+        elif row["type"] == "task_complete" and first - 1 <= ts < first + 1:
+            # 旧版请求时间仅精确到秒，允许完成事件与请求跨秒，歧义时拒绝推算。
+            matches.append(starts.get(row.get("turn_id")))
+    if first < since:
+        return window, current
+    if len(matches) != 1 or matches[0] is None:
+        raise ValueError
+    return matches[0], current
 
 
 def checked_snapshot(usage, previous):
@@ -159,21 +180,17 @@ def checked_snapshot(usage, previous):
     return inputs, outputs, cached
 
 
-def main_usage(paths, since):
-    """以窗口前的最后一条累计值为基线，忽略重复快照，回退或缺失时放弃计算。"""
+def main_usage(paths, since, first):
+    """按请求起点和查询窗口计算主会话增量，无法确定基线时返回空值。"""
     if len(paths) != 1:
         return None
-    previous = baseline = (0, 0, 0)
     try:
-        for ts, usage in snapshots(paths[0]):
-            previous = checked_snapshot(usage, previous)
-            if ts < since:
-                baseline = previous
+        baseline, previous = boundaries(paths[0], since, first)
     except (OSError, KeyError, ValueError, TypeError, AttributeError):
         return None
     inputs, outputs = previous[0] - baseline[0], previous[1] - baseline[1]
     if inputs + outputs:
-        cached = previous[2] - baseline[2] if previous[2] is not None else None
+        cached = previous[2] - baseline[2] if None not in (previous[2], baseline[2]) else None
         return dict(input=inputs, output=outputs, cached=cached)
 
 
@@ -196,12 +213,17 @@ def compared(groups, mains):
 
 def collect(home, since, by_session):
     """汇总时间范围内的建议及对应主会话，每个会话只读取一次。"""
-    groups = load(home / "suggest-usage.jsonl", since)
+    history = load(home / "suggest-usage.jsonl", 0)
+    first = {}
+    for g in history:
+        key, ts = g["start"]["session"], g["start"]["ts"]
+        first[key] = min(first.get(key, ts), ts)
+    groups = [g for g in history if g["start"]["ts"] >= since]
     sessions = defaultdict(list)
     for group in groups:
         sessions[group["start"]["session"]].append(group)
     paths = session_files(home, sessions)
-    mains = {key: main_usage(paths[key], since) for key in sessions}
+    mains = {key: main_usage(paths[key], since, first[key]) for key in sessions}
     data = compared(groups, list(mains.values()))
     if by_session:
         data["sessions"] = {k: compared(v, [mains[k]]) for k, v in sessions.items()}
