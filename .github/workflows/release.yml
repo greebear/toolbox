@@ -1,10 +1,7 @@
 name: Release
 
 on:
-  workflow_run:
-    workflows: [Checks]
-    types: [completed]
-    branches: [main]
+  workflow_call:
 
 permissions: {}
 
@@ -15,20 +12,26 @@ concurrency:
 jobs:
   release:
     if: >-
-      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.head_sha == github.sha &&
-      github.event.workflow_run.path == '.github/workflows/checks.yml'
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: write
       pull-requests: write
       issues: write
       actions: write
     steps:
+      - name: Check main is still current
+        id: branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          fi
       - id: publish
+        if: steps.branch.outputs.current == 'true'
         uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
           target-branch: main
@@ -39,4 +42,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh workflow run checks.yml --ref release-please--branches--main
+        run: |
+          run_url=$(gh workflow run checks.yml --ref release-please--branches--main)
+          run_id=${run_url##*/}
+          [[ "$run_id" =~ ^[0-9]+$ ]]
+          gh run watch "$run_id" --interval 8 --exit-status
+          gh workflow run maintainers.yml --ref main
