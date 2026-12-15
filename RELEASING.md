@@ -19,7 +19,9 @@
 ## 发布流程
 
 1. `main` 的 [Checks](.github/workflows/checks.yml) 成功后，[Release](.github/workflows/release.yml) 使用 Release Please 新建或更新发布 PR。
-2. 维护者核对版本号、更新日志和兼容性。保留机器人生成的分支、标签和 PR 正文结构。暂不发布时保留 PR 即可。
-3. 合并发布 PR 后，等待 `main` 检查再次通过。机器人会创建 `vX.Y.Z` 标签并发布 [GitHub Release](https://github.com/greebear/toolbox/releases)。
+2. 发布分支独立运行命名检查和全量测试。只有本仓库的 `github-actions[bot]` 从 `release-please--branches--main` 提交、以当前 main 为唯一父提交的单个已验证签名提交，才有资格自动发布。标题须为 `chore(main): release X.Y.Z`，只允许变更 `CHANGELOG.md`、`version.txt` 和 `.release-please-manifest.json` 三个文件。
+3. [Maintainer gate](.github/workflows/maintainers.yml) 在检查通过后按提交 SHA 自动合并。机器人会再次运行 main 全量检查，通过后创建 `vX.Y.Z` 标签和 [GitHub Release](https://github.com/greebear/toolbox/releases)。
 
-仓库需要允许 Actions 创建 PR。工作流使用内置令牌，不会审批或合并自己的 PR。机器人创建的 PR 可能不会自动触发其他检查，启用强制检查前应验证这一点。发布失败时先检查 [Release 运行记录](https://github.com/greebear/toolbox/actions/workflows/release.yml)，排除权限问题后重跑失败任务。暂停发布可禁用 Release 工作流。
+仓库需要允许 Actions 创建 PR。外部贡献的审批发生在代码合入 main 之前。内置令牌创建的 PR 可能显示等待授权的运行，发布流程会单独调度只读 Checks。请核对同一提交上的三项必需检查。
+
+如需暂停发布，禁用 Release 并取消正在运行的发布任务。恢复前检查 [Release 运行记录](https://github.com/greebear/toolbox/actions/workflows/release.yml)。若机器人分支落后且更新日志未变化，等待下一次可发布变更刷新分支。不要手动向发布分支追加提交。
