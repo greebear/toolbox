@@ -1,0 +1,4 @@
+# 每行一个 GitHub 用户名。Owner 始终从仓库元数据识别。
+# One GitHub login per line. The repository owner is always recognized.
+maintainers:
+  - greebear

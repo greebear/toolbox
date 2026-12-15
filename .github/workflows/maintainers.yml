@@ -1,0 +1,38 @@
+name: Maintainer gate
+
+on:
+  workflow_run:
+    workflows: [Checks, Terminal Demo, Review changed]
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  gate:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.workflow_run.event == 'pull_request' ||
+       github.event.workflow_run.event == 'pull_request_review')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: maintainer-review-${{ github.event.workflow_run.head_sha || github.sha }}
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+      statuses: write
+    steps:
+      # 只运行默认分支代码。上游工作流只用于唤醒，审批和文件清单从 API 重读。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Check current approvals and squash eligible changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/scripts/maintainers.py

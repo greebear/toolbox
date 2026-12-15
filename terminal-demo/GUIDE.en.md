@@ -49,7 +49,7 @@ Each YAML file is limited to 64 KiB and 60 seconds. The 1000 × 462 canvas scrol
 
 [Dependabot](../.github/dependabot.yml) checks npm dependencies on Mondays at 09:00 Shanghai time. [CI](../.github/workflows/terminal-demo.yml) tests Node.js 22, 24 and 26. Dependabot PRs also render both examples on Node.js 24 and compare the base and candidate on the same runner.
 
-The [merge workflow](../.github/workflows/merge-demo-patch.yml) accepts only a single stable patch to Canvas, gifenc or yaml with matching lockfile changes, current main as its parent, and successful checks. Minor and major upgrades, extra files and uncertain results require review. A pixel or timing change blocks automatic merging. For each example, three runs supply median limits of 1.5 × baseline time + 0.5 seconds and 1.3 × baseline peak memory + 25 MiB.
+The [merge workflow](../.github/workflows/maintainers.yml) accepts only a single stable patch to Canvas, gifenc or yaml with matching lockfile changes, current main as its parent, and successful checks. Minor and major upgrades, extra files and uncertain results require review. A pixel or timing change blocks automatic merging. For each example, three runs supply median limits of 1.5 × baseline time + 0.5 seconds and 1.3 × baseline peak memory + 25 MiB.
 
 Updates apply to the repository. Local Node.js and installed packages stay unchanged. After updating a clean checkout, run the following from the tool directory to reinstall locked packages.
 

@@ -155,7 +155,7 @@ def verify(args):
     secrets()
     run("git", "diff", "--check", base or "HEAD", "--")
     check(False)
-    for name in ("checks", "pr_naming", "runner", "docs"):
+    for name in ("checks", "pr_naming", "maintainers", "runner", "docs"):
         python(f"tests/test_{name}.py")
     suites(targets)
 
