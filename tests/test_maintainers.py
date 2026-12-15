@@ -21,6 +21,17 @@ def proposal(user="guest", source=None):
 
 
 class MaintainersTest(unittest.TestCase):
+    def test_release_dispatch(self):
+        """机器人调度的检查不能依赖 workflow_run 继续触发发布或合并。"""
+        workflows = ROOT / ".github/workflows"
+        checks = (workflows / "checks.yml").read_text()
+        release = (workflows / "release.yml").read_text()
+        self.assertIn("needs: checks", checks)
+        self.assertIn("uses: ./.github/workflows/release.yml", checks)
+        self.assertIn("workflow_call:", release)
+        self.assertIn("github.ref == 'refs/heads/main'", release)
+        self.assertLess(release.index("gh run watch"), release.index("gh workflow run maintainers.yml"))
+
     def test_config(self):
         """只允许简单用户名列表，拒绝 Owner 覆盖和错误配置。"""
         self.assertTrue(m.roster((ROOT / ".github/maintainers.yml").read_text()) is not None)

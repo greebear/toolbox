@@ -24,4 +24,4 @@
 
 仓库需要允许 Actions 创建 PR。外部贡献的审批发生在代码合入 main 之前。内置令牌创建的 PR 可能显示等待授权的运行，发布流程会单独调度只读 Checks。请核对同一提交上的三项必需检查。
 
-如需暂停发布，禁用 Release 并取消正在运行的发布任务。恢复前检查 [Release 运行记录](https://github.com/greebear/toolbox/actions/workflows/release.yml)。若机器人分支落后且更新日志未变化，等待下一次可发布变更刷新分支。不要手动向发布分支追加提交。
+如需暂停发布，暂停合并并取消正在运行的发布任务。恢复前检查 [Release 运行记录](https://github.com/greebear/toolbox/actions/workflows/checks.yml)。若机器人分支落后且更新日志未变化，等待下一次可发布变更刷新分支。不要手动向发布分支追加提交。

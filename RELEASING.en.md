@@ -24,4 +24,4 @@ The changelog also covers `perf`, `revert` and `docs`. Routine `ci`, `test` and 
 
 Allow Actions to create PRs. External contributions require review before entering main. A PR created with the built-in token may show a run awaiting authorization. The release workflow separately dispatches read-only Checks. Verify the three required checks on the same commit.
 
-To pause publishing, disable Release and cancel active release runs. Inspect [Release runs](https://github.com/greebear/toolbox/actions/workflows/release.yml) before resuming. If the bot branch falls behind with no change to the release notes, wait for the next releasable change to refresh it. Do not push extra commits to the release branch.
+To pause publishing, pause merges and cancel active release runs. Inspect [Release runs](https://github.com/greebear/toolbox/actions/workflows/checks.yml) before resuming. If the bot branch falls behind with no change to the release notes, wait for the next releasable change to refresh it. Do not push extra commits to the release branch.
