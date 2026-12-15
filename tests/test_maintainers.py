@@ -33,6 +33,33 @@ class MaintainersTest(unittest.TestCase):
         """在固定的主分支权限下计算候选变更能否合并。"""
         return m.allowed(proposal(user, source), "owner", {"dev"}, paths, reviews)
 
+    @patch("maintainers.api")
+    def test_release(self, api):
+        """发布只接受同仓机器人从最新 main 生成的签名版本提交。"""
+        pr = proposal("github-actions[bot]")
+        pr["head"].update(ref="release-please--branches--main", repo={"full_name": "owner/repo"})
+        pr.update(title="chore(main): release 0.1.0", commits=1)
+        files = {".release-please-manifest.json", "version.txt", "CHANGELOG.md"}
+        api.return_value = dict(
+            author=pr["user"], parents=[{"sha": "base"}], commit={"verification": {"verified": True}}
+        )
+
+        def valid(paths=files):
+            """对可变样例执行同一发布校验。"""
+            return m.release(pr, "owner/repo", "base", paths)
+
+        self.assertTrue(valid())
+        self.assertFalse(valid(files | {"scripts/check"}))
+        self.assertFalse(valid(files - {"version.txt"}))
+        api.return_value["commit"]["verification"]["verified"] = False
+        self.assertFalse(valid())
+        api.return_value["commit"]["verification"]["verified"] = True
+        api.return_value["parents"] = [{"sha": "old"}]
+        self.assertFalse(valid())
+        api.return_value["parents"] = [{"sha": "base"}]
+        pr["head"]["repo"]["full_name"] = "other/repo"
+        self.assertFalse(valid())
+
     def test_people(self):
         """Owner 和维护者自己的分支免审，其他贡献必须经可信人员批准。"""
         for user in ["owner", "dev"]:
