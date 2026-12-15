@@ -1,18 +1,68 @@
-# Codex Suggest
+# ![Codex Suggest](../assets/codex-suggest.svg)
 
 [← Toolbox](../README.md) · **简体中文** · [English](README.en.md)
 
-在 Codex 终端预览下一条输入建议。按 **Tab** 或 **→** 将建议放入草稿，按 **Esc** 放弃。编辑完成后按 **Enter** 发送。
+**少敲几次键，保留最后一次回车。**
 
-![交互示意图，按 Tab 将建议放入可编辑的草稿](composer.svg)
+Codex Suggest 在终端里为下一轮对话起草一条建议。按 **Tab** 或 **→** 接受后，你仍然可以编辑内容。按 **Esc** 放弃建议，或者直接输入自己的想法。
 
-**Apple Silicon Mac** · 基于 Codex CLI 0.177.4 的独立定制构建。每个符合条件的回合最多额外发送一次包含会话上下文的模型请求，可能产生费用。
+[构建指南](GUIDE.md#setup) · [使用与卸载](GUIDE.md#usage) · [测试说明](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)
 
-从仓库根目录下载构建依赖并验证补丁。以下命令不会编译或替换原版 Codex。
+## 从建议到发送
+
+假设 Codex 刚刚修复了一个日期解析问题。下面是一次可能的交互，实际建议取决于会话上下文。
+
+| 你的操作 | 输入框里的内容 | 是否发送 |
+| --- | --- | --- |
+| 等待本轮回复结束 | 灰色建议「补一条回归测试」 | 否 |
+| 按 Tab | 可编辑草稿「补一条回归测试」 | 否 |
+| 补充边界条件 | 「补一条回归测试，覆盖跨年日期」 | 否 |
+| 按 Enter | 将编辑后的完整消息交给 Codex | 是 |
+
+**适用范围**　这是基于 Codex CLI 0.177.4 的第三方构建，面向 Apple Silicon Mac。独立命令与原版共用登录和会话，保留原版 `codex`。
+
+> [!IMPORTANT]
+> 每个符合条件的回合最多会向当前模型提供商多发一次包含会话上下文的采样请求，可能产生费用。即使最后没有显示建议，采样也可能已经发生。建议不代表用户授权。
+
+## 设计原理
+
+1. **识别有效回合。** [tui.patch](tui.patch) 监听前台主会话的 `TurnStarted` 和 `TurnCompleted`。只有观察到同一轮开始并成功结束，且输入框为空、没有弹窗、未启用 Vim 模式时，才启动预测。
+2. **异步请求草稿。** [suggestion.rs](suggestion.rs) 把线程 ID 和预期回合 ID 传给 `thread/sample`。切换到新回合会丢弃旧接收端。接收端关闭或等待超过 30 秒时，客户端会请求取消采样。返回结果的回合 ID 不匹配时直接丢弃。
+3. **显示前再次检查。** [filter.rs](filter.rs) 排除空结果、`NONE`、多行文本、控制字符、以 `!` 或 `/` 开头的内容和超过 120 个字符的建议。输入框失焦、用户已开始输入或任务仍在运行时，界面不会显示建议。
+4. **接受只写草稿。** `suggestion_key()` 将选中的文字插入输入框。发送仍由正常的回车事件处理。
+
+## 代码目录
+
+```text
+codex-suggest/
+├── build.sh             准备源码、应用补丁、编译和验证
+├── bin/
+│   ├── codex-suggest    独立启动器
+│   ├── fetch-hosts      下载并校验官方配套组件
+│   └── rustc-link       编译时为指定目标选择链接器
+├── tui.patch            主会话事件和输入框接入点
+├── suggestion.rs        采样、取消、重绘和按键处理
+├── filter.rs            候选文本过滤
+└── tests/               Rust 单元测试和 Python 终端测试
+```
+
+[构建脚本](build.sh) 在 `.build/` 中准备固定版本的上游源码，并把新增 Rust 模块复制到输入框模块下。候选程序通过版本提示和模拟终端测试后，才会替换本目录中的构建产物。
+
+## 先检查补丁，再决定是否编译
+
+从 Toolbox 根目录执行。此步骤需要联网下载依赖并验证校验值，完成后停在编译之前。
 
 ```sh
 cd codex-suggest
 ./build.sh --prepare-only
 ```
 
-[构建指南](GUIDE.md#setup) · [使用与卸载](GUIDE.md#usage) · [测试说明](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)
+按[构建指南](GUIDE.md#setup)完成编译后，可选择正常启动、恢复会话，或仅为本次进程关闭预测。
+
+```sh
+./bin/codex-suggest
+./bin/codex-suggest resume
+CODEX_SUGGEST=0 ./bin/codex-suggest
+```
+
+**如何验证不会自动发送？** [终端测试](tests/test_terminal.py) 用临时 HOME、伪终端和本地模拟服务记录请求。它分别按下 Tab、右箭头和 Esc，检查编辑期间请求数不变，再按 Enter 核对收到的完整消息。测试无需真实模型凭证。

@@ -1,18 +1,68 @@
-# Codex Suggest
+# ![Codex Suggest](../assets/codex-suggest.svg)
 
 [← Toolbox](../README.en.md) · [简体中文](README.md) · **English**
 
-Preview a suggested follow-up in the Codex terminal. **Tab** or **→** copies it into an editable draft. **Esc** dismisses it. Only **Enter** sends the draft.
+**Save a few keystrokes. Keep the final Enter.**
 
-![Illustration of a suggested prompt becoming an editable draft when Tab is pressed](composer.svg)
+Codex Suggest drafts a follow-up in your terminal. Press **Tab** or **→** to accept a suggestion and edit it. Press **Esc** to dismiss it, or start typing your own message.
 
-**Apple Silicon Mac** · Third-party build of Codex CLI 0.177.4. Each eligible turn may send one extra request with session context to your model provider. Usage charges may apply.
+[Build](GUIDE.en.md#setup) · [Usage and removal](GUIDE.en.md#usage) · [Tests](GUIDE.en.md#verify) · [Agent prompt](GUIDE.en.md#agent)
 
-Prepare the source and verify the patch from the Toolbox root. This downloads dependencies and stops before compilation.
+## From suggestion to message
+
+Suppose Codex just fixed a date parser. Here is one possible exchange. Suggestions depend on your conversation.
+
+| Action | Composer | Sent? |
+| --- | --- | --- |
+| Wait for the turn to finish | Grey suggestion “Add a regression test” | No |
+| Press Tab | Editable draft “Add a regression test” | No |
+| Specify the edge case | “Add a regression test for dates across New Year” | No |
+| Press Enter | Codex receives the complete edited message | Yes |
+
+**Compatibility** · A third-party build of Codex CLI 0.177.4 for Apple Silicon Macs. The separate launcher shares login and sessions with the original `codex` command, which remains available.
+
+> [!IMPORTANT]
+> Each eligible turn can send one extra request with session context to your current model provider. Charges may apply even if no suggestion appears. A prediction never grants permission.
+
+## How it works
+
+1. **Identify the turn.** [tui.patch](tui.patch) listens for `TurnStarted` and `TurnCompleted` on the foreground main thread. Prediction requires a matching start and successful completion, an empty composer, no popup and Vim mode off.
+2. **Request a draft asynchronously.** [suggestion.rs](suggestion.rs) passes the thread ID and expected turn ID to `thread/sample`. A new turn drops the old receiver. The client requests cancellation if the receiver closes or the 30-second timer expires. Results tagged with a different turn are discarded.
+3. **Check again before display.** [filter.rs](filter.rs) rejects empty results, `NONE`, multiline text, control characters, drafts starting with `!` or `/` and suggestions longer than 120 characters. A busy, unfocused or nonempty composer hides the suggestion.
+4. **Insert the draft.** `suggestion_key()` copies accepted text into the composer. The normal Enter handler sends the message.
+
+## Code map
+
+```text
+codex-suggest/
+├── build.sh             Prepare, patch, compile and validate
+├── bin/
+│   ├── codex-suggest    Standalone launcher
+│   ├── fetch-hosts      Download and verify official companions
+│   └── rustc-link       Select the linker for specific targets
+├── tui.patch            Main-thread and composer integration
+├── suggestion.rs        Sampling, cancellation, redraw and keys
+├── filter.rs            Candidate text validation
+└── tests/               Rust unit tests and Python terminal tests
+```
+
+The [build script](build.sh) prepares pinned upstream source under `.build/` and copies the Rust modules into the composer source tree. A candidate binary must pass the update notice and mock terminal tests before replacing the local build.
+
+## Check the patch before compiling
+
+Run from the Toolbox root. This downloads dependencies, verifies checksums and stops before compilation.
 
 ```sh
 cd codex-suggest
 ./build.sh --prepare-only
 ```
 
-[Build](GUIDE.en.md#setup) · [Usage and removal](GUIDE.en.md#usage) · [Tests](GUIDE.en.md#verify) · [Agent prompt](GUIDE.en.md#agent)
+After completing the [build guide](GUIDE.en.md#setup), start a session, resume one or disable predictions for one process.
+
+```sh
+./bin/codex-suggest
+./bin/codex-suggest resume
+CODEX_SUGGEST=0 ./bin/codex-suggest
+```
+
+**How do we check that drafts stay unsent?** The [terminal test](tests/test_terminal.py) records requests using a temporary HOME, a pseudo-terminal and a local mock server. It exercises Tab, Right and Esc, verifies the request count stays unchanged while editing, then checks the exact text received after Enter. No model credentials are needed.

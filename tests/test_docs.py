@@ -1,6 +1,7 @@
 """离线检查各语言教程的导航、示例和文件引用。"""
 import re
 import unittest
+from xml.etree import ElementTree
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,15 +46,33 @@ class DocsTest(unittest.TestCase):
                             self.assertIn(f"]({other.name})", text)
 
     def test_readme_overview(self):
-        """检查概览篇幅与导航，避免安装细节重新挤进首页。"""
+        """检查概览能直接进入指南，正文有设计说明和可点击的源码入口。"""
         for guide in GUIDES:
             if not guide.endswith("README"):
                 continue
             for page in versions(guide):
-                text = page.read_text(encoding="utf-8")
-                self.assertLessEqual(len(text.splitlines()), 24, page)
-                self.assertIn("#agent", text, page)
-                self.assertIn("GUIDE", text, page)
+                with self.subTest(page=page):
+                    text = page.read_text(encoding="utf-8")
+                    intro, _, details = text.partition("\n## ")
+                    self.assertIn("#agent", intro)
+                    self.assertIn("GUIDE", intro)
+                    self.assertIn(".svg)", intro)
+                    self.assertIn("```text", details)
+                    self.assertRegex(details, r"\]\([^)]+(?:\.py|\.rs|\.sh)\)")
+
+    def test_illustrations(self):
+        """确认中英文概览使用自包含且能缩放的 SVG 插图。"""
+        for guide in GUIDES:
+            if not guide.endswith("README"):
+                continue
+            for page in versions(guide):
+                sources = re.findall(r"!\[[^]]*\]\(([^)]+\.svg)\)", page.read_text(encoding="utf-8"))
+                self.assertTrue(sources, page)
+                for source in sources:
+                    svg = ElementTree.parse(page.parent / source).getroot()
+                    self.assertIn("viewBox", svg.attrib)
+                    self.assertIsNone(svg.find(".//{*}script"))
+                    self.assertIsNone(svg.find(".//{*}image"))
 
     def test_examples_match(self):
         """验证每组教程都有可复制的示例，并且所有翻译里的命令一致。"""

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="288" viewBox="0 0 1120 288" role="img" aria-labelledby="title">
+  <title id="title">Codex Suggest — codex-suggest resume</title>
+  <defs>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#7750de" opacity=".18"/></pattern>
+    <linearGradient id="paper" x2="1" y2=".3"><stop stop-color="#fff"/><stop offset="1" stop-color="#ebe4ff"/></linearGradient>
+    <linearGradient id="face" x2=".2" y2="1"><stop stop-color="#7750de"/><stop offset="1" stop-color="#5034ad"/></linearGradient>
+    <linearGradient id="tile" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ebe4ff"/></linearGradient>
+    <clipPath id="frame"><rect width="1120" height="288" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1120" height="288" fill="url(#paper)"/>
+    <path d="M552 288 688 0h440v288Z" fill="url(#grid)"/>
+    <g fill="none" stroke="#7750de" stroke-opacity=".18">
+      <circle cx="865" cy="147" r="214"/><circle cx="865" cy="147" r="171"/>
+    </g>
+    <g transform="translate(54 46)" fill="none" stroke="#7750de" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 6 13 0l13 6-13 7Z" fill="#7750de"/><path d="m0 14 13 7 13-7M0 22l13 7 13-7"/>
+    </g>
+    <g font-family="Avenir Next,Helvetica Neue,Arial,sans-serif" fill="#302151">
+      <text x="94" y="69" font-size="23" font-weight="600">greebear<tspan fill="#7750de"> / </tspan>toolbox</text>
+      <text x="49" y="169" font-size="78" font-weight="700" letter-spacing="-2.4">Codex Suggest</text>
+    </g>
+    <g font-family="Menlo,Consolas,monospace" font-size="22">
+      <path d="m57 209 9 8-9 8" stroke="#7750de" fill="none" stroke-width="4" stroke-linecap="round"/>
+      <text x="84" y="225" fill="#302151">codex-suggest resume</text>
+    </g>
+    <g stroke="#302151" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(727 56) rotate(-6)">
+        <rect x="9" y="11" width="265" height="157" rx="18" fill="#9680eb"/>
+        <rect width="265" height="157" rx="18" fill="#fff"/>
+        <path d="M0 35h265"/>
+        <path d="M20 18h1m14 0h1m14 0h1" stroke-width="7" stroke="#7750de"/>
+        <path d="m23 64 11 10-11 10" stroke="#7750de" stroke-width="5" fill="none"/>
+        <text x="50" y="81" font-size="21" font-family="Menlo,monospace" fill="#5c5084" stroke="none">Run the tests</text>
+        <path d="M48 96h166" stroke-width="2" stroke-dasharray="3 6" stroke="#9680eb"/>
+      </g>
+      <g transform="translate(842 169) rotate(-9)">
+        <path d="M2 15Q2 0 18 0h139q15 0 17 12l12 55q2 15-14 16H14Q0 83 0 70Z" fill="#5132af"/>
+        <path d="M0 20Q0 0 16 0h140q15 0 15 14v33q0 15-16 15H15Q0 62 0 48Z" fill="url(#face)"/>
+        <path d="M24 31h36m-10-10 10 10-10 10m17-23v26" stroke="#fff" stroke-width="4" fill="none"/>
+        <text x="91" y="41" font-size="30" font-weight="bold" font-family="Arial,sans-serif" stroke="none" fill="#fff">Tab</text>
+        <path d="m167 58 15 19"/>
+      </g>
+      <path d="m710 157 9 27 26 9-26 9-9 27-9-27-27-9 27-9Z" fill="#ffbe57"/>
+      <path d="m1041 55 5 15 15 5-15 5-5 15-5-15-15-5 15-5Z" fill="#b4a3ff"/>
+      <path d="M682 94v19m-10-10h20" stroke="#7750de" stroke-width="5"/>
+    </g>
+  </g>
+  <rect x="1" y="1" width="1118" height="286" rx="21" fill="none" stroke="#7750de" stroke-opacity=".16" stroke-width="2"/>
+</svg>
