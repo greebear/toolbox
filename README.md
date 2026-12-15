@@ -2,7 +2,7 @@
 
 # ![Toolbox](assets/toolbox.svg) Toolbox
 
-**简体中文** · [English](README.en.md) · [贡献指南](CONTRIBUTING.md) · [问题反馈](https://github.com/greebear/toolbox/issues/new/choose) · [![Checks](https://github.com/greebear/toolbox/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/greebear/toolbox/actions/workflows/checks.yml)
+**简体中文** · [English](README.en.md) · [贡献指南](CONTRIBUTING.md) · [开发速查](CODE_STANDARDS.md) · [问题反馈](https://github.com/greebear/toolbox/issues/new/choose) · [![Checks](https://github.com/greebear/toolbox/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/greebear/toolbox/actions/workflows/checks.yml)
 
 开发工具集，附源码、操作指南和可直接交给 AI 的配置步骤。
 

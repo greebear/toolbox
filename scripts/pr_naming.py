@@ -21,7 +21,7 @@ def errors(branch, title, author="", same_repo=False):
     issues = []
     if not automated and not BRANCH.fullmatch(branch):
         issues.append("分支名应为 type/short-name，例如 feat/windows-desktop-suggest")
-    if not TITLE.fullmatch(title):
+    if title is not None and not TITLE.fullmatch(title):
         issues.append("PR 标题应为 type(scope): description，例如 fix(git-identity): 保留已有邮箱")
     return issues
 
