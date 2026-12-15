@@ -1,0 +1,35 @@
+name: Merge Terminal Demo patch
+
+on:
+  workflow_run:
+    workflows: [Checks, Terminal Demo]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/terminal-demo/')
+    concurrency: demo-merge-${{ github.event.workflow_run.head_sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      # 只检出默认分支上的审核逻辑，不运行候选分支的代码或下载构建产物。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Verify both checks and merge only an exact patch commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/scripts/updates.py
