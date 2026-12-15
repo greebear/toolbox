@@ -5,7 +5,7 @@ on:
     paths:
       - terminal-demo/**
       - .github/workflows/terminal-demo.yml
-      - .github/workflows/merge-demo-patch.yml
+      - .github/workflows/maintainers.yml
       - .github/scripts/**
       - tests/test_updates.py
       - .github/dependabot.yml
@@ -14,7 +14,7 @@ on:
     paths:
       - terminal-demo/**
       - .github/workflows/terminal-demo.yml
-      - .github/workflows/merge-demo-patch.yml
+      - .github/workflows/maintainers.yml
       - .github/scripts/**
       - tests/test_updates.py
       - .github/dependabot.yml

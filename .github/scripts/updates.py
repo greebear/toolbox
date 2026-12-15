@@ -2,10 +2,8 @@
 
 import base64
 import json
-import os
 import re
 import subprocess
-from pathlib import Path
 
 BOT = "dependabot[bot]"
 ROOT = "terminal-demo/"
@@ -109,7 +107,7 @@ def candidate(repo, branch, sha, base):
         return None
     number = prs[0]["number"]
     pr = api(f"pulls/{number}")
-    if not trusted(pr, repo, base, sha) or pr["mergeable_state"] != "clean":
+    if not trusted(pr, repo, base, sha):
         return None
     commit = api("commits/" + sha)
     if [p["sha"] for p in commit["parents"]] != [base] or commit["author"]["login"] != BOT:
@@ -129,26 +127,3 @@ def ready(repo, branch, sha):
     jobs = api(f"actions/runs/{runs[0]['id']}/jobs")["jobs"]
     required = {"test (22)", "test (24)", "test (26)", "compare"}
     return required <= {j["name"] for j in jobs if j["conclusion"] == "success"}
-
-
-def main():
-    """等待两个检查都通过后按已验证的 SHA 合并，其他情况保留 PR。"""
-    repo = os.environ["GITHUB_REPOSITORY"]
-    run = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["workflow_run"]
-    sha, branch = run["head_sha"], run["head_branch"]
-    if not re.fullmatch(r"dependabot/npm_and_yarn/terminal-demo/[A-Za-z0-9._/-]+", branch):
-        return print("Manual review: unexpected branch")
-    if not ready(repo, branch, sha):
-        return print("Waiting for successful checks")
-    base = api("commits/main")["sha"]
-    number = candidate(repo, branch, sha, base)
-    if not number or api("commits/main")["sha"] != base:
-        return print("Manual review or rebase required")
-    result = api(f"pulls/{number}/merge", "--method", "PUT", "-f", "sha=" + sha, "-f", "merge_method=squash")
-    if not result["merged"]:
-        raise SystemExit("Merge rejected")
-    print("Merged verified patch PR", number)
-
-
-if __name__ == "__main__":
-    main()
