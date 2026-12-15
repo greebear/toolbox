@@ -30,7 +30,11 @@ class MaintainersTest(unittest.TestCase):
         self.assertIn("uses: ./.github/workflows/release.yml", checks)
         self.assertIn("workflow_call:", release)
         self.assertIn("github.ref == 'refs/heads/main'", release)
-        self.assertLess(release.index("gh run watch"), release.index("gh workflow run maintainers.yml"))
+        self.assertNotIn("gh run watch", release)
+        self.assertIn("actions/runs/$run_id", release)
+        self.assertLess(
+            release.index('[[ "$result" == success ]]'), release.index("gh workflow run maintainers.yml")
+        )
 
     def test_config(self):
         """只允许简单用户名列表，拒绝 Owner 覆盖和错误配置。"""

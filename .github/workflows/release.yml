@@ -46,5 +46,12 @@ jobs:
           run_url=$(gh workflow run checks.yml --ref release-please--branches--main)
           run_id=${run_url##*/}
           [[ "$run_id" =~ ^[0-9]+$ ]]
-          gh run watch "$run_id" --interval 8 --exit-status
+          # 新运行的 jobs 接口可能短暂返回 404，直接等该次运行的终态。
+          echo "$run_url"
+          for attempt in {1..90}; do
+            sleep 8
+            result=$(gh api "repos/$GH_REPO/actions/runs/$run_id" --jq '.conclusion // "waiting"') || continue
+            if [[ "$result" != waiting ]]; then break; fi
+          done
+          [[ "$result" == success ]]
           gh workflow run maintainers.yml --ref main
