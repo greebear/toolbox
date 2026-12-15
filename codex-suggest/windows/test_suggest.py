@@ -64,6 +64,37 @@ with tempfile.TemporaryDirectory() as tmp:
         s.insert("中文草稿")
         n, arr, size = send.call_args.args
         assert n == 8 and size == 40 and all(not e.vk and e.scan != 13 for e in arr)
+
+    # Simulate ten minutes of reading and a Page Down before accepting.
+    class Reading(Mock):
+        def SetWindowsHookExW(self, n, cb, h, t):
+            self.cb = cb
+            return 1
+
+        def CallNextHookEx(self, *args):
+            return 0
+
+    reader = Reading()
+    elapsed = [1]
+
+    def advance(_):
+        elapsed[0] += 300
+        assert elapsed[0] <= 601
+        key = 34 if elapsed[0] == 301 else 9
+        reader.cb(0, 256, s.c.pointer(s.wt.DWORD(key)))
+
+    with (
+        patch.object(s, "popup", return_value=(0, 0)),
+        patch.object(s, "focus", return_value=ctx),
+        patch.object(s, "insert") as put,
+        patch.object(s, "U", reader),
+        patch.object(s, "log"),
+        patch.object(s.time, "monotonic", side_effect=lambda: elapsed[0]),
+        patch.object(s.time, "sleep", side_effect=advance),
+    ):
+        s.show(ctx, path, path.stat().st_size, "still here")
+        put.assert_called_once_with("still here")
+        assert elapsed[0] == 601
     # A focus change between the key event and insertion invalidates the draft.
     vk = 9
     with (

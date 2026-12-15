@@ -125,7 +125,7 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -B suggest.py --enable-prediction
 ```
 
-After a new reply, focus the empty composer within 15 minutes. The title must match one local chat. Check status.txt if no suggestion appears. A temporary keyboard hook is active while the suggestion is visible (up to 25 seconds). Tab or Right inserts a draft, Esc dismisses it, and Enter remains under your control. Test with a fictional chat and check that the draft stays editable. The automated test simulates the keys and verifies the Unicode events without typing into a real window.
+After a new reply, focus the empty composer within 15 minutes. The title must match one local chat. Check status.txt if no suggestion appears. Suggestions stay visible while the empty composer has focus, without a timer. Returning to the same turn restores a pending suggestion. A temporary keyboard hook is active only while the suggestion is visible. Tab or Right inserts a draft, Esc dismisses it, and Enter remains under your control. Test with a fictional chat and check that the draft stays editable. The automated test simulates the keys and verifies the Unicode events without typing into a real window.
 
 To stop, run `.\.venv\Scripts\python.exe stop.py` in another PowerShell window in the same directory. Allow up to 35 seconds for an active request. After exit, remove the dedicated virtual environment, status.txt and stop.flag if no longer needed. There are no startup entries.
 

@@ -140,17 +140,34 @@ def show(ctx, path, stamp, s, turn=None):
             ):
                 action.append(vk)
                 return 1
-            action.append(0)
+            # Let paging and navigation through the answer pass through.
+            if vk not in (
+                16,
+                17,
+                18,
+                33,
+                34,
+                35,
+                36,
+                38,
+                40,
+                160,
+                161,
+                162,
+                163,
+                164,
+                165,
+            ):
+                action.append(0)
         return U.CallNextHookEx(None, code, msg, info)
 
     hook = U.SetWindowsHookExW(13, key, None, 0)
     try:
         if not hook:
             raise OSError()
-        end = time.monotonic() + 25
         check = 0
         msg = wt.MSG()
-        while time.monotonic() < end and not (BASE / "stop.flag").exists():
+        while not (BASE / "stop.flag").exists():
             while U.PeekMessageW(c.byref(msg), 0, 0, 0, 1):
                 U.TranslateMessage(c.byref(msg))
                 U.DispatchMessageW(c.byref(msg))
@@ -235,7 +252,12 @@ def run():
                 log("watching")
                 continue
             _, turn, ts, q, a = event
-            if not turn or ts < max(born - 1, time.time() - 900) or not q or not a:
+            if (
+                not turn
+                or (turn not in cache and ts < max(born - 1, time.time() - 900))
+                or not q
+                or not a
+            ):
                 continue
             if turn not in cache:
                 if len(cache) >= 128:
