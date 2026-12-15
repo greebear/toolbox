@@ -6,8 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ("", ".en")
-GUIDES = ("README", "git-identity/README", "codex-suggest/README",
-          "git-identity/GUIDE", "codex-suggest/GUIDE", "CONTRIBUTING")
+TOOLS = sorted(path.parent.name for path in ROOT.glob("*/GUIDE.md") if not path.parent.name.startswith("."))
+GUIDES = ["README", "CONTRIBUTING"] + [f"{tool}/{name}" for tool in TOOLS for name in ("README", "GUIDE")]
 
 
 def versions(guide):
@@ -22,6 +22,18 @@ def examples(path):
 
 
 class DocsTest(unittest.TestCase):
+    def test_catalog(self):
+        """确认工具仅在首页清单中列出，品牌插图不依赖现有工具名称。"""
+        art = " ".join(ElementTree.parse(ROOT / "assets/toolbox.svg").getroot().itertext())
+        for page, suffix in zip(versions("README"), LOCALES):
+            text = page.read_text(encoding="utf-8")
+            for tool in TOOLS:
+                with self.subTest(page=page.name, tool=tool):
+                    self.assertNotRegex(art, rf"(?<![a-z0-9-]){re.escape(tool)}(?![a-z0-9-])")
+                    rows = [line for line in text.splitlines() if f"]({tool}/README{suffix}.md)" in line]
+                    self.assertEqual(len(rows), 1)
+                    self.assertIn(f"]({tool}/GUIDE{suffix}.md#agent)", rows[0])
+
     def test_default_language(self):
         """检查默认文档使用中文，英文切换后仍指向同语言的指南。"""
         for guide in GUIDES:
@@ -58,7 +70,7 @@ class DocsTest(unittest.TestCase):
                     self.assertIn("GUIDE", intro)
                     self.assertIn(".svg)", intro)
                     self.assertIn("```text", details)
-                    self.assertRegex(details, r"\]\([^)]+(?:\.py|\.rs|\.sh)\)")
+                    self.assertRegex(details, r"\]\((?!https?://)[^)]+\)")
 
     def test_illustrations(self):
         """确认中英文概览使用自包含且能缩放的 SVG 插图。"""
