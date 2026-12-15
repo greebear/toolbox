@@ -1,21 +1,49 @@
-# ![Toolbox](assets/toolbox.svg)
+<div align="center">
+
+# ![Toolbox](assets/toolbox.svg) Toolbox
 
 **简体中文** · [English](README.en.md) · [贡献指南](CONTRIBUTING.md) · [问题反馈](https://github.com/greebear/toolbox/issues/new/choose) · [![Checks](https://github.com/greebear/toolbox/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/greebear/toolbox/actions/workflows/checks.yml)
 
-**把反复摸索的开发技巧，变成下次直接能用的工具。**
+开发工具集，附源码、操作指南和可直接交给 AI 的配置步骤。
 
-Toolbox 收录可以独立使用的开发工具。每个工具都提供源码、设计说明、可复现的操作指南和 AI 提示词。按需选择，自己动手或交给编程助手执行。
+<sub>点击工具名或预览图，查看完整终端演示。</sub>
 
-| 分类 | 工具 | 解决什么问题 | 快速入口 |
-| --- | --- | --- | --- |
-| 版本控制 | [Git Identity](git-identity/README.md) | 按远程域名自动切换工作与个人提交邮箱，已有仓库和新克隆的仓库都适用。 | [配置](git-identity/GUIDE.md#setup) · [AI](git-identity/GUIDE.md#agent) |
-| AI 编程 | [Codex Suggest](codex-suggest/README.md) | 在 Codex 终端预览下一句，按 Tab 接受，编辑后再发送。 | [构建](codex-suggest/GUIDE.md#setup) · [AI](codex-suggest/GUIDE.md#agent) |
+</div>
 
-## 从哪里开始
+<table>
+<tr>
+<td width="42%" valign="middle">
 
-- **想直接使用**　点击表格里的配置或构建入口，先确认平台要求和可能产生的费用，再按步骤操作。每份指南都包含验证与撤销方法。
-- **想交给 AI**　点击对应的 AI 入口，复制该工具的专用提示词。凭证和私人参数只在本机输入。
-- **想研究实现**　点击工具名称，查看真实场景、程序设计和源码目录。每个工具都能独立安装，无需安装整个工具集。
+### [Git Identity](git-identity/README.md)
+
+同一台电脑，工作和个人仓库各用各的提交邮箱。按远程域名自动选择身份，新克隆的仓库也能生效。
+
+[配置指南](git-identity/GUIDE.md#setup) · [AI 提示词](git-identity/GUIDE.md#agent)
+
+</td>
+<td width="58%" valign="middle">
+
+[![切换仓库，同一条 Git 命令返回不同的提交邮箱](assets/git-identity-preview.png)](git-identity/README.md)
+
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### [Codex Suggest](codex-suggest/README.md)
+
+在 Codex 终端预览下一条消息。按 Tab 接受并编辑，按 Enter 发送，按 Esc 放弃。
+
+[构建指南](codex-suggest/GUIDE.md#setup) · [AI 提示词](codex-suggest/GUIDE.md#agent)
+
+</td>
+<td width="58%" valign="middle">
+
+[![按 Tab 接受灰色建议，再补充跨年测试条件](assets/codex-suggest-preview.png)](codex-suggest/README.md)
+
+</td>
+</tr>
+</table>
 
 ## 在本地阅读和验证
 
@@ -35,7 +63,7 @@ toolbox/
 │   ├── README.md      功能、设计与源码导航
 │   ├── GUIDE.md       安装、验证、撤销与 AI 提示词
 │   └── tests/         工具自身的测试
-├── assets/            首页与工具插图
+├── assets/            项目标志、终端预览与动图
 ├── tests/             仓库级文档检查
 └── .github/           自动检查与协作模板
 ```

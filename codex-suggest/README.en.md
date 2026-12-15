@@ -1,16 +1,18 @@
-# ![Codex Suggest](../assets/codex-suggest.svg)
+<div align="center">
+
+# Codex Suggest
 
 [← Toolbox](../README.en.md) · [简体中文](README.md) · **English**
 
-**Save a few keystrokes. Keep the final Enter.**
-
-Codex Suggest drafts a follow-up in your terminal. Press **Tab** or **→** to accept a suggestion and edit it. Press **Esc** to dismiss it, or start typing your own message.
+Preview your next message in Codex CLI. Press **Tab** or **→** to edit, **Enter** to send and **Esc** to dismiss.
 
 [Build](GUIDE.en.md#setup) · [Usage and removal](GUIDE.en.md#usage) · [Tests](GUIDE.en.md#verify) · [Agent prompt](GUIDE.en.md#agent)
 
-![Zoom into the Codex composer as Tab accepts a draft, Enter sends the edit and Esc dismisses the next suggestion](../assets/codex-suggest-demo.en.gif)
+</div>
 
-*12.5-second loop · Recreated from a local Codex Suggest session with mock responses. Zoom and key hints are added for the demo.*
+![A grey suggestion and the draft after Tab and editing](../assets/codex-suggest-demo.en.gif)
+
+<sub>Terminal replay with a local mock model. Zoom and key indicators were added for clarity.</sub>
 
 <details>
 <summary>Read the interaction step by step</summary>
@@ -19,7 +21,7 @@ Codex Suggest drafts a follow-up in your terminal. Press **Tab** or **→** to a
 | --- | --- | --- |
 | Wait for the turn to finish | Grey suggestion “Add a regression test” | No |
 | Press Tab | Editable draft “Add a regression test” | No |
-| Specify the edge case | “Add a regression test for dates across New Year” | No |
+| Specify the edge case | “Add a regression test for New Year” | No |
 | Press Enter | Codex receives the complete edited message | Yes |
 | Press Esc on the next suggestion | The composer returns to its empty state | No |
 

@@ -1,16 +1,18 @@
-# ![Codex Suggest](../assets/codex-suggest.svg)
+<div align="center">
+
+# Codex Suggest
 
 [← Toolbox](../README.md) · **简体中文** · [English](README.en.md)
 
-**少敲几次键，保留最后一次回车。**
-
-Codex Suggest 在终端里为下一轮对话起草一条建议。按 **Tab** 或 **→** 接受后，你仍然可以编辑内容。按 **Esc** 放弃建议，或者直接输入自己的想法。
+在 Codex 终端预览下一条消息。按 **Tab** 或 **→** 接受草稿，编辑后按 **Enter** 发送，按 **Esc** 放弃。
 
 [构建指南](GUIDE.md#setup) · [使用与卸载](GUIDE.md#usage) · [测试说明](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)
 
-![放大输入框查看 Tab 接受建议、补充跨年测试条件、Enter 发送和 Esc 放弃下一条建议](../assets/codex-suggest-demo.gif)
+</div>
 
-*12.5 秒循环演示。根据本地 Codex Suggest 会话重绘，模型回复为模拟数据，缩放和按键提示为演示效果。*
+![按 Tab 接受灰色建议，再补充跨年测试条件](../assets/codex-suggest-demo.gif)
+
+<sub>基于真实终端输出回放，模型回复来自本地模拟服务。缩放和按键提示为演示效果。</sub>
 
 <details>
 <summary>查看逐步操作说明</summary>

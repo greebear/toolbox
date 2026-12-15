@@ -23,16 +23,18 @@ def examples(path):
 
 class DocsTest(unittest.TestCase):
     def test_catalog(self):
-        """确认工具仅在首页清单中列出，品牌插图不依赖现有工具名称。"""
+        """检查每个工具的图文行、放大入口和语言，首页标志保持通用。"""
         art = " ".join(ElementTree.parse(ROOT / "assets/toolbox.svg").getroot().itertext())
         for page, suffix in zip(versions("README"), LOCALES):
             text = page.read_text(encoding="utf-8")
             for tool in TOOLS:
                 with self.subTest(page=page.name, tool=tool):
                     self.assertNotRegex(art, rf"(?<![a-z0-9-]){re.escape(tool)}(?![a-z0-9-])")
-                    rows = [line for line in text.splitlines() if f"]({tool}/README{suffix}.md)" in line]
+                    target = f"({tool}/README{suffix}.md)"
+                    rows = [row for row in re.findall(r"<tr>(.*?)</tr>", text, re.S) if target in row]
                     self.assertEqual(len(rows), 1)
                     self.assertIn(f"]({tool}/GUIDE{suffix}.md#agent)", rows[0])
+                    self.assertRegex(rows[0], r"\[!\[[^]]+\]\(assets/[^)]+\)\]" + re.escape(target))
 
     def test_default_language(self):
         """检查默认文档使用中文，英文切换后仍指向同语言的指南。"""
@@ -68,23 +70,35 @@ class DocsTest(unittest.TestCase):
                     intro, _, details = text.partition("\n## ")
                     self.assertIn("#agent", intro)
                     self.assertIn("GUIDE", intro)
-                    self.assertIn(".svg)", intro)
+                    self.assertRegex(intro, r"!\[[^]]+\]\([^)]+\.(?:svg|png|gif|webp)\)")
                     self.assertIn("```text", details)
                     self.assertRegex(details, r"\]\((?!https?://)[^)]+\)")
 
     def test_illustrations(self):
-        """确认中英文概览使用自包含且能缩放的 SVG 插图。"""
+        """核对静态素材、终端演示及其语言，防止链接指向错误格式。"""
+        formats = {".gif": b"GIF89a", ".png": b"\x89PNG\r\n\x1a\n", ".webp": b"RIFF"}
         for guide in GUIDES:
             if not guide.endswith("README"):
                 continue
-            for page in versions(guide):
-                sources = re.findall(r"!\[[^]]*\]\(([^)]+\.svg)\)", page.read_text(encoding="utf-8"))
-                self.assertTrue(sources, page)
-                for source in sources:
-                    svg = ElementTree.parse(page.parent / source).getroot()
-                    self.assertIn("viewBox", svg.attrib)
-                    self.assertIsNone(svg.find(".//{*}script"))
-                    self.assertIsNone(svg.find(".//{*}image"))
+            for page, lang in zip(versions(guide), LOCALES):
+                text = page.read_text(encoding="utf-8")
+                if guide == "codex-suggest/README":
+                    self.assertIn(f"](../assets/codex-suggest-demo{lang}.gif)", text)
+                if guide == "git-identity/README":
+                    self.assertIn("](../assets/git-identity-demo.gif)", text)
+                for link in re.findall(r"!\[[^]]*\]\(([^)]+)\)", text):
+                    path = page.parent / link
+                    if path.suffix in formats:
+                        with path.open("rb") as resource:
+                            self.assertTrue(resource.read(12).startswith(formats[path.suffix]), link)
+
+    def test_vector_assets(self):
+        """确保所有 SVG 可以缩放，不嵌入脚本或外部图片。"""
+        for path in (ROOT / "assets").glob("*.svg"):
+            svg = ElementTree.parse(path).getroot()
+            self.assertIn("viewBox", svg.attrib)
+            self.assertIsNone(svg.find(".//{*}script"))
+            self.assertIsNone(svg.find(".//{*}image"))
 
     def test_examples_match(self):
         """验证每组教程都有可复制的示例，并且所有翻译里的命令一致。"""

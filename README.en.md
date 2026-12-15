@@ -1,21 +1,49 @@
-# ![Toolbox](assets/toolbox.svg)
+<div align="center">
+
+# ![Toolbox](assets/toolbox.svg) Toolbox
 
 [简体中文](README.md) · **English** · [Contributing](CONTRIBUTING.en.md) · [Issues](https://github.com/greebear/toolbox/issues/new/choose) · [![Checks](https://github.com/greebear/toolbox/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/greebear/toolbox/actions/workflows/checks.yml)
 
-**Turn the setup you figured out today into a tool you can use tomorrow.**
+Developer tools you can run yourself or set up with a coding agent.
 
-Toolbox collects independent developer tools with source code, design notes, reproducible instructions and prompts for coding agents. Pick a tool and run it yourself or with an agent.
+<sub>Select a tool or its preview to see the full terminal demo.</sub>
 
-| Category | Tool | What it does | Get started |
-| --- | --- | --- | --- |
-| Version control | [Git Identity](git-identity/README.en.md) | Switch between work and personal commit emails by remote host, including new clones. | [Setup](git-identity/GUIDE.en.md#setup) · [AI](git-identity/GUIDE.en.md#agent) |
-| AI coding | [Codex Suggest](codex-suggest/README.en.md) | Preview the next prompt in the Codex terminal. Press Tab to accept, then edit before sending. | [Build](codex-suggest/GUIDE.en.md#setup) · [AI](codex-suggest/GUIDE.en.md#agent) |
+</div>
 
-## Choose your starting point
+<table>
+<tr>
+<td width="42%" valign="middle">
 
-- **Run it yourself.** Follow the setup or build link. Check platform requirements and potential costs first. Each guide includes verification and removal steps.
-- **Use a coding agent.** Select the AI link and copy the prompt for that tool. Enter credentials and private values only in your local terminal.
-- **Explore the implementation.** Select a tool name for examples, design decisions and a code map. Install only the tools you need.
+### [Git Identity](git-identity/README.en.md)
+
+Commit with the right email when you switch projects. Git picks the profile from the remote host.
+
+[Setup](git-identity/GUIDE.en.md#setup) · [Agent prompt](git-identity/GUIDE.en.md#agent)
+
+</td>
+<td width="58%" valign="middle">
+
+[![Two projects, two commit emails](assets/git-identity-preview.png)](git-identity/README.en.md)
+
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### [Codex Suggest](codex-suggest/README.en.md)
+
+Preview a follow-up in Codex CLI. Press Tab to edit it, Enter to send, or Esc to dismiss.
+
+[Build](codex-suggest/GUIDE.en.md#setup) · [Agent prompt](codex-suggest/GUIDE.en.md#agent)
+
+</td>
+<td width="58%" valign="middle">
+
+[![A grey suggestion and the draft after Tab and editing](assets/codex-suggest-preview.en.png)](codex-suggest/README.en.md)
+
+</td>
+</tr>
+</table>
 
 ## Read and verify locally
 
@@ -35,7 +63,7 @@ toolbox/
 │   ├── README.md      Features, design and code map
 │   ├── GUIDE.md       Setup, verification, removal and agent prompt
 │   └── tests/         Tool-specific tests
-├── assets/            Project and tool illustrations
+├── assets/            Logo, terminal previews and demos
 ├── tests/             Repository documentation checks
 └── .github/           Automation and contribution templates
 ```

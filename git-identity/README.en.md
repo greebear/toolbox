@@ -1,12 +1,18 @@
-# ![Git Identity](../assets/git-identity.svg)
+<div align="center">
+
+# Git Identity
 
 [← Toolbox](../README.en.md) · [简体中文](README.md) · **English**
 
-**Switch from work to open source with a single `cd`.**
-
-Git Identity selects the name and email recorded in each commit from the repository’s remote URL. One set of rules covers existing repositories and future clones. Keep your directory layout and skip per-project `user.email` setup.
+Select the Git author and committer by remote host. One configuration covers existing projects and new clones.
 
 [Setup and undo](GUIDE.en.md#setup) · [Git-only setup](GUIDE.en.md#manual) · [Verify](GUIDE.en.md#verify) · [Agent prompt](GUIDE.en.md#agent)
+
+</div>
+
+![Two projects, two commit emails](../assets/git-identity-demo.gif)
+
+<sub>Same command, different repositories. Recorded from two temporary repositories using fictional identities.</sub>
 
 ## One configuration, three outcomes
 

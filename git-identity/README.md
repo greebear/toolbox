@@ -1,12 +1,18 @@
-# ![Git Identity](../assets/git-identity.svg)
+<div align="center">
+
+# Git Identity
 
 [← Toolbox](../README.md) · **简体中文** · [English](README.en.md)
 
-**从公司项目切到开源仓库，只需要一次 `cd`。**
-
-Git Identity 根据仓库的远程地址，自动选择写入提交记录的姓名和邮箱。已有仓库和以后新克隆的仓库共用同一套规则，无需移动目录，也不用逐个设置 `user.email`。
+根据远程域名自动选择 Git 提交姓名和邮箱。配置一次，已有仓库和新克隆的仓库都会生效。
 
 [自动配置与撤销](GUIDE.md#setup) · [纯 Git 手动配置](GUIDE.md#manual) · [验证身份](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)
+
+</div>
+
+![切换仓库，同一条 Git 命令返回不同的提交邮箱](../assets/git-identity-demo.gif)
+
+<sub>同一条命令，两个不同的提交邮箱。演示使用临时仓库和虚构身份，展示实际 Git 输出。</sub>
 
 ## 一套规则，三种结果
 
