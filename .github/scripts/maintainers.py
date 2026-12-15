@@ -176,6 +176,37 @@ def checked(pr):
     )
 
 
+def release_checks(head):
+    """仅在已验证发布提交和独立全量检查通过后，启动同一提交的原生 PR 检查。"""
+    path = f"actions/workflows/checks.yml/runs?event=pull_request&head_sha={head['sha']}&per_page=1"
+    runs = api(path)["workflow_runs"]
+    if not runs:
+        return False
+    run = runs[0]
+    if (
+        run["event"] != "pull_request"
+        or run["head_sha"] != head["sha"]
+        or run["head_branch"] != RELEASE_BRANCH
+        or (run["head_repository"] or {}).get("id") != head["repo"]["id"]
+        or run["actor"]["login"] != RELEASE_BOT
+    ):
+        return False
+    if run["conclusion"] == "action_required":
+        api(f"actions/runs/{run['id']}/approve", "-X", "POST")
+        return wait_for_checks(run["id"])
+    return run["conclusion"] == "success"
+
+
+def wait_for_checks(run_id):
+    """按原始运行编号等待授权生效，超时或测试失败均不合并。"""
+    for _ in range(45):
+        time.sleep(8)
+        result = api(f"actions/runs/{run_id}")["conclusion"]
+        if result not in (None, "action_required"):
+            return result == "success"
+    return False
+
+
 def process(item, repo, base, people):
     """重新读取 PR 后写状态，等待保护规则生效，仅合并 GitHub 判定可合并的代码 PR。"""
     sha, number = item["head"]["sha"], item["number"]
@@ -188,6 +219,8 @@ def process(item, repo, base, people):
     publish(sha, approved)
     print(f"PR #{number}: authorized={approved}")
     if not approved or not checked(pr):
+        return False
+    if pr["user"]["login"] == RELEASE_BOT and not release_checks(pr["head"]):
         return False
     return try_merge(number, repo, base, sha, people)
 

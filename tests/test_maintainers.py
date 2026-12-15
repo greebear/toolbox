@@ -36,6 +36,41 @@ class MaintainersTest(unittest.TestCase):
             release.index('[[ "$result" == success ]]'), release.index("gh workflow run maintainers.yml")
         )
 
+    @patch("maintainers.time.sleep")
+    @patch("maintainers.api")
+    def test_release_run(self, api, sleep):
+        """仅对同仓同 SHA 的发布机器人检查授权，等待成功，拒绝来源变化。"""
+        run = dict(
+            id=42,
+            head_repository={"id": 9},
+            head_branch=m.RELEASE_BRANCH,
+            event="pull_request",
+            head_sha="current",
+            actor={"login": m.RELEASE_BOT},
+            conclusion="action_required",
+        )
+        head = dict(sha="current", repo={"id": 9}, ref=m.RELEASE_BRANCH)
+        for other in (
+            {"head_sha": "other"},
+            {"head_repository": {"id": 8}},
+            {"actor": {"login": "other"}},
+            {"head_branch": "feature"},
+            {"event": "push"},
+            {"conclusion": "failure"},
+        ):
+            api.reset_mock()
+            api.return_value = {"workflow_runs": [dict(run, **other)]}
+            self.assertFalse(m.release_checks(head))
+            self.assertEqual(api.call_count, 1)
+        api.side_effect = [
+            {"workflow_runs": [run]},
+            {},
+            dict(run, conclusion=None),
+            dict(run, conclusion="success"),
+        ]
+        self.assertTrue(m.release_checks(head))
+        self.assertEqual(api.call_args_list[-3].args, ("actions/runs/42/approve", "-X", "POST"))
+
     def test_config(self):
         """只允许简单用户名列表，拒绝 Owner 覆盖和错误配置。"""
         self.assertTrue(m.roster((ROOT / ".github/maintainers.yml").read_text()) is not None)
