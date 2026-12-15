@@ -4,15 +4,22 @@
 
 [← Toolbox](../README.en.md) · [简体中文](README.md) · **English**
 
-Turn a YAML script into a terminal GIF for your README. When a command changes, edit one line and render again.
+**Keep terminal demos in sync with your code.** When a command changes, edit one line of YAML and render your README GIF again.
 
 [Quick start](GUIDE.en.md#setup) · [Step reference](GUIDE.en.md#steps) · [Agent prompt](GUIDE.en.md#agent)
 
 </div>
 
+**Node.js** reads the YAML, **`@napi-rs/canvas`** draws the terminal, keycaps and highlights, and **`gifenc`** marks unchanged pixels as transparent. Review the script alongside your code. After setup, rendering works offline without screen capture or model calls.
+
+> [!TIP]
+> **8.25 seconds · 147 KiB · [70.3% smaller than full-frame encoding](#size)**
+>
+> The demo zooms in on the test result, then frames the build size in blue. Adjust both effects in [YAML](examples/demo.yaml).
+
 ![Zoom in on passing tests and frame the build artifact](../assets/terminal-demo.gif)
 
-[This 8.25-second script](examples/demo.yaml) zooms in on a test result and frames the build size in blue. Commands and results are scripted text. After installation, rendering runs offline without executing commands or calling a model.
+<sub>Commands and results are scripted text. Rendering never runs the commands or reads your terminal history.</sub>
 
 ## From script to GIF
 
@@ -37,9 +44,21 @@ steps:
     ms: 2500
 ```
 
+<a name="size"></a>
+## How the GIF stays small
+
+Typing one character leaves most of the terminal unchanged. The [renderer](src/render.js) writes the first frame in full. In later frames, transparent pixels let the player keep the previous content.
+
+| Same script, two encodings | Full frames | Delta frames | Size reduction |
+|---|---:|---:|---:|
+| [Full demo](examples/demo.yaml) · 37 frames | 505,351 B | 150,096 B | **70.3%** |
+| [Homepage preview](examples/preview.yaml) · 23 frames | 335,145 B | 135,285 B | **59.6%** |
+
+The local comparison used the same 1000 × 462 canvas, palette and timing. Only delta encoding changed. After coalescing the frames with ImageMagick, every frame matched in pixels and duration. Savings vary with motion. A stationary highlight usually compresses better than a large zoom.
+
 ## Rendering design
 
-The [timeline](src/timeline.js) types one grapheme at a time and represents a pause with a single frame. The [renderer](src/render.js) reads the canvas directly and encodes unchanged pixels as transparent. The viewport scrolls as needed and limits zoom to keep the selected line visible.
+The [timeline](src/timeline.js) types one grapheme at a time and holds a single frame during pauses. The [renderer](src/render.js) reuses the background, reads canvas pixels directly and yields to the event loop between frames to reduce temporary memory use. Zoom adjusts to fit the selected line.
 
 ```text
 terminal-demo/
