@@ -4,12 +4,24 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  naming:
+    name: PR naming
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B scripts/pr_naming.py
+
   checks:
     name: Docs and isolated tests
     runs-on: ubuntu-24.04
@@ -40,6 +52,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || '' }}
         run: |
           python3 -B tests/test_checks.py
+          python3 -B tests/test_pr_naming.py
           python3 -B scripts/checks.py
           python3 -B scripts/checks.py --plan "$BASE" >> "$GITHUB_OUTPUT"
           if [[ -n "$BASE" ]]; then git diff --check "$BASE" HEAD; fi
