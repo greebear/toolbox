@@ -32,3 +32,29 @@ These checks skip the macOS build. For changes to the patch or terminal behavior
 ## Before publishing
 
 Review `git diff --cached`, `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` locally. Use fictional examples. Keep credentials, private domains, personal paths, logs and built binaries out of issues and commits. Preserve upstream notices.
+
+## Code standards
+
+Keep source, tests and usage notes with each tool. Register new tools in [test selection](scripts/checks.py), [CI](.github/workflows/checks.yml) and [CODEOWNERS](.github/CODEOWNERS). Update both languages for behavior changes. Document inputs, outputs, failures and side effects for public interfaces.
+
+| Scope | Rules |
+| --- | --- |
+| Python | Ruff 0.9.5, 110 columns. Separate parsing from file I/O. Preserve unknown values. |
+| Rust | rustfmt, Edition 2024. Handle errors and cancellation. Check session ownership before applying async results. Format patch modules individually. |
+| Bash | shfmt 3.10.0, four spaces, ShellCheck 0.10.0. Quote paths, preserve error status and provide recovery before writing configuration. |
+| JavaScript | Node.js 22+, two spaces. Commit the lockfile and run syntax checks and offline tests. |
+
+With these tools installed, run the following from the root. Use `--fix` for formatting and inspect the diff before committing.
+
+```sh
+python3 -B scripts/checks.py
+python3 -B tests/test_checks.py
+gitleaks git --redact --no-banner .
+```
+
+## Pull requests and review
+
+1. Branch from current main and keep each PR focused. Reproduce bugs with a failing test before fixing them. The same rules apply to people and agents. Authors verify every change.
+2. [Checks](.github/workflows/checks.yml) always verifies code quality, secrets and bilingual docs. PRs test all affected tools. Documentation and images alone skip tool tests. Shared code, unknown directories, main and manual runs trigger the full suite.
+3. Trace inputs to results, including related callers and failures. Check defaults, redaction and recovery for changes involving identity, configuration, costs or logs. Consult [lessons](LESSONS.en.md). Give a location, reproduction steps and acceptance criteria for blocking feedback.
+4. Resolve discussions and pass required checks before merging. Prefer squash and follow [release conventions](RELEASING.en.md). Review workflows and dependencies before authorizing external runs. Require one approval once a second maintainer has write access.

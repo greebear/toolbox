@@ -4,7 +4,11 @@ use crossterm::event::KeyEvent;
 
 /// 构造无计量副作用的本地草稿。
 fn draft(text: &str) -> Draft {
-    Draft { text: text.into(), id: uuid::Uuid::nil(), shown: std::sync::Once::new() }
+    Draft {
+        text: text.into(),
+        id: uuid::Uuid::nil(),
+        shown: std::sync::Once::new(),
+    }
 }
 
 /// 用本地通道模拟预测完成，不调用网络。

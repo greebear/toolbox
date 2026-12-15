@@ -17,10 +17,14 @@ pub(super) fn start(thread: &str) -> Uuid {
 
 /// 写入原始响应的三个可选计数，保留缺失值，不能把缓存重复相加。
 pub(super) fn result(id: Uuid, response: &ThreadSampleResponse) {
-    record(id, "result", json!({
-        "input": response.input_tokens, "cached": response.cached_input_tokens,
-        "output": response.output_tokens,
-    }));
+    record(
+        id,
+        "result",
+        json!({
+            "input": response.input_tokens, "cached": response.cached_input_tokens,
+            "output": response.output_tokens,
+        }),
+    );
 }
 
 /// 记录一次状态改变，聚合端按同一预测标识关联。
@@ -30,7 +34,9 @@ pub(super) fn event(id: Uuid, name: &str) {
 
 /// 补充请求标识、事件名和时间；写入异常仅报告错误类型，避免泄露路径。
 fn record(id: Uuid, name: &str, mut row: Value) {
-    if id.is_nil() { return; } // 单元测试构造的草稿不对应实际 RPC。
+    if id.is_nil() {
+        return;
+    } // 单元测试构造的草稿不对应实际 RPC。
     row["id"] = json!(id.to_string());
     row["event"] = json!(name);
     row["ts"] = json!(chrono::Utc::now().timestamp());
@@ -43,8 +49,12 @@ fn record(id: Uuid, name: &str, mut row: Value) {
 fn append(row: &Value) -> io::Result<()> {
     let home = codex_utils_home_dir::find_codex_home()?;
     let path = home.as_path().join("suggest-usage.jsonl");
-    let mut file = OpenOptions::new().append(true).create(true).mode(0o600)
-        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?;
+    let mut file = OpenOptions::new()
+        .append(true)
+        .create(true)
+        .mode(0o600)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(path)?;
     let line = format!("{row}\n");
     if file.write(line.as_bytes())? != line.len() {
         return Err(io::ErrorKind::WriteZero.into());

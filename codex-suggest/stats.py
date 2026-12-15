@@ -1,4 +1,5 @@
 """本地只读汇总建议用量及匹配的主会话 token 快照。"""
+
 import argparse
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -70,9 +71,14 @@ def tokens(rows):
     outputs = sum(r["output"] for r in rows)
     known = rows and all(type(r.get("cached")) is int and 0 <= r["cached"] <= r["input"] for r in rows)
     cached = sum(r["cached"] for r in rows) if known else None
-    return dict(input=inputs if rows else None, output=outputs if rows else None,
-                total=inputs + outputs if rows else None, cached=cached,
-                uncached=inputs - cached if known else None, cache_rate=ratio(cached, inputs))
+    return dict(
+        input=inputs if rows else None,
+        output=outputs if rows else None,
+        total=inputs + outputs if rows else None,
+        cached=cached,
+        uncached=inputs - cached if known else None,
+        cache_rate=ratio(cached, inputs),
+    )
 
 
 def summary(groups):
@@ -88,11 +94,19 @@ def summary(groups):
     counts = Counter(k for g in groups for k in g)
     totals = tokens(rows)
     complete = bool(groups) and not unknown
-    return dict(last_attempt=max((g["start"]["ts"] for g in groups), default=None),
-                attempts=len(groups), measured=len(rows), complete=complete, unknown=dict(unknown),
-                shown=counts["shown"], accepted=counts["accept"], dismissed=counts["dismiss"],
-                acceptance_rate=ratio(counts["accept"], counts["shown"]),
-                tokens_per_accept=ratio(totals["total"], counts["accept"]) if complete else None, **totals)
+    return dict(
+        last_attempt=max((g["start"]["ts"] for g in groups), default=None),
+        attempts=len(groups),
+        measured=len(rows),
+        complete=complete,
+        unknown=dict(unknown),
+        shown=counts["shown"],
+        accepted=counts["accept"],
+        dismissed=counts["dismiss"],
+        acceptance_rate=ratio(counts["accept"], counts["shown"]),
+        tokens_per_accept=ratio(totals["total"], counts["accept"]) if complete else None,
+        **totals,
+    )
 
 
 def fmt(value, spec=","):
@@ -136,7 +150,11 @@ def checked_snapshot(usage, previous):
     if type(inputs) is not int or type(outputs) is not int or inputs < previous[0] or outputs < previous[1]:
         raise ValueError
     cached = usage.get("cached_input_tokens")
-    if type(cached) is not int or previous[2] is None or not 0 <= cached - previous[2] <= inputs - previous[0]:
+    if (
+        type(cached) is not int
+        or previous[2] is None
+        or not 0 <= cached - previous[2] <= inputs - previous[0]
+    ):
         cached = None
     return inputs, outputs, cached
 
@@ -200,8 +218,11 @@ def highlight(value):
 
 def headline(s, en):
     """先展示两种占比与增幅，并列明分母及不可用原因。"""
-    labels = ("Suggest share", "Uncached input share", "Over main") if en else (
-        "Suggest 总占比", "未缓存输入占比", "相对主会话增幅")
+    labels = (
+        ("Suggest share", "Uncached input share", "Over main")
+        if en
+        else ("Suggest 总占比", "未缓存输入占比", "相对主会话增幅")
+    )
     fields = ("suggest_share", "uncached_input_share", "overhead")
     print("  ".join(f"{label} {highlight(s[key])}" for label, key in zip(labels, fields)))
     if s["main_missing"]:
@@ -212,24 +233,46 @@ def headline(s, en):
 def report(s, en):
     """在终端突出显示已知小计和未计量的请求数量。"""
     headline(s, en)
-    title = ("Suggestions" if en else "建议用量") if s["complete"] else ("Known subtotal" if en else "已知小计")
+    title = (
+        ("Suggestions" if en else "建议用量") if s["complete"] else ("Known subtotal" if en else "已知小计")
+    )
     print(f"Codex Suggest   {title}  {fmt(s['total'])} tokens")
     print("Measured / attempts" if en else "已计量 / 发起", f"{s['measured']} / {s['attempts']}")
     if s["unknown"]:
-        print("Incomplete" if en else "统计不完整", "  ".join(f"{k}={v}" for k, v in sorted(s["unknown"].items())))
+        print(
+            "Incomplete" if en else "统计不完整",
+            "  ".join(f"{k}={v}" for k, v in sorted(s["unknown"].items())),
+        )
     print("Input / output" if en else "输入 / 输出", fmt(s["input"]), "/", fmt(s["output"]))
-    print("Cached / uncached" if en else "缓存输入 / 未缓存输入", fmt(s["cached"]), "/", fmt(s["uncached"]),
-          f"({fmt(s['cache_rate'], '.2%')})")
-    print("Shown / accepted / Esc" if en else "展示 / 接受 / Esc", s["shown"], "/", s["accepted"], "/",
-          s["dismissed"], f"({fmt(s['acceptance_rate'], '.2%')})")
+    print(
+        "Cached / uncached" if en else "缓存输入 / 未缓存输入",
+        fmt(s["cached"]),
+        "/",
+        fmt(s["uncached"]),
+        f"({fmt(s['cache_rate'], '.2%')})",
+    )
+    print(
+        "Shown / accepted / Esc" if en else "展示 / 接受 / Esc",
+        s["shown"],
+        "/",
+        s["accepted"],
+        "/",
+        s["dismissed"],
+        f"({fmt(s['acceptance_rate'], '.2%')})",
+    )
     print("Tokens per acceptance" if en else "每次接受平均 token", fmt(s["tokens_per_accept"], ",.1f"))
     if s.get("sessions"):
-        print("Share · last attempt · session · coverage · Suggest / total" if en else
-              "占比 · 最近采样 · 会话 · 已计量/发起 · 建议/合计")
+        print(
+            "Share · last attempt · session · coverage · Suggest / total"
+            if en
+            else "占比 · 最近采样 · 会话 · 已计量/发起 · 建议/合计"
+        )
     for session, row in s.get("sessions", {}).items():
         date = time.strftime("%Y-%m-%d %H:%M", time.localtime(row["last_attempt"]))
-        print(f"  {highlight(row['suggest_share'])}  {date}  {session}  {row['measured']}/{row['attempts']}"
-              f"  {fmt(row['total'])} / {fmt(row['combined_total'])} tokens")
+        print(
+            f"  {highlight(row['suggest_share'])}  {date}  {session}  {row['measured']}/{row['attempts']}"
+            f"  {fmt(row['total'])} / {fmt(row['combined_total'])} tokens"
+        )
 
 
 def options():

@@ -1,4 +1,5 @@
 """使用本地模拟 Responses 服务和伪终端验证定制 Codex，不读取真实账户。"""
+
 import fcntl
 import json
 import os
@@ -24,8 +25,12 @@ KEYS = {"Tab": b"\t", "Right": b"\x1b[C", "Esc": b"\x1b"}
 def events(text, index):
     """为指定回复与请求序号构造模拟模型事件流。"""
     response = {"id": f"resp_{index}", "status": "completed"}
-    item = {"type": "message", "role": "assistant", "id": f"msg_{index}",
-            "content": [{"type": "output_text", "text": text}]}
+    item = {
+        "type": "message",
+        "role": "assistant",
+        "id": f"msg_{index}",
+        "content": [{"type": "output_text", "text": text}],
+    }
     yield {"type": "response.created", "response": {"id": response["id"]}}
     yield {"type": "response.output_item.done", "item": item, "output_index": 0}
     yield {"type": "response.completed", "response": response}
@@ -48,8 +53,12 @@ class Handler(BaseHTTPRequestHandler):
         for event in events(text, len(REQUESTS)):
             if event["type"] == "response.completed" and not (sample and SCENARIO == "missing"):
                 a, b, c = (100, 80, 5) if sample else (200, 128, 7)
-                event["response"]["usage"] = dict(input_tokens=a, output_tokens=c, total_tokens=a+c,
-                                                  input_tokens_details=dict(cached_tokens=b))
+                event["response"]["usage"] = dict(
+                    input_tokens=a,
+                    output_tokens=c,
+                    total_tokens=a + c,
+                    input_tokens_details=dict(cached_tokens=b),
+                )
             self.wfile.write(f"data: {json.dumps(event)}\n\n".encode())
 
 
@@ -67,8 +76,14 @@ wire_api = "responses"
 trust_level = "trusted"
 """
     Path(home, "config.toml").write_text(config)
-    return dict(HOME=home, CODEX_HOME=home, PATH=os.environ["PATH"], TERM="xterm-256color",
-                LANG="en_US.UTF-8", RUST_LOG="warn,codex_tui=debug")
+    return dict(
+        HOME=home,
+        CODEX_HOME=home,
+        PATH=os.environ["PATH"],
+        TERM="xterm-256color",
+        LANG="en_US.UTF-8",
+        RUST_LOG="warn,codex_tui=debug",
+    )
 
 
 def wait_for(fd, needle, seconds=12):
@@ -130,7 +145,12 @@ def check_usage(home, key):
     assert stats["main_total"] == 207
     assert path.stat().st_mode & 0o777 == 0o600
     assert DRAFT not in path.read_text() and home not in path.read_text()
-    assert [r["event"] for r in records] == ["start", "result", "shown", "dismiss" if key == "Esc" else "accept"]
+    assert [r["event"] for r in records] == [
+        "start",
+        "result",
+        "shown",
+        "dismiss" if key == "Esc" else "accept",
+    ]
     assert len({r["id"] for r in records}) == 1
     assert [records[1][k] for k in ("input", "cached", "output")] == [100, 80, 5]
 
@@ -158,10 +178,15 @@ def run(home, port, key):
     """启动伪终端并在测试结束时关闭子进程与文件描述符。"""
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 120, 0, 0))
-    proc = subprocess.Popen([os.environ.get("SUGGEST_TEST_BIN", ROOT / "bin/codex-suggest"), "--no-alt-screen", "Run tests"],
-                            stdin=slave, stdout=slave, stderr=slave, cwd=home,
-                            env=dict(setup(home, port), CODEX_SUGGEST="0" if key == "off" else "1"),
-                            start_new_session=True)
+    proc = subprocess.Popen(
+        [os.environ.get("SUGGEST_TEST_BIN", ROOT / "bin/codex-suggest"), "--no-alt-screen", "Run tests"],
+        stdin=slave,
+        stdout=slave,
+        stderr=slave,
+        cwd=home,
+        env=dict(setup(home, port), CODEX_SUGGEST="0" if key == "off" else "1"),
+        start_new_session=True,
+    )
     try:
         exercise(master, key, home)
     except Exception:
