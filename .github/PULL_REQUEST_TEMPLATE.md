@@ -1,3 +1,5 @@
+<!-- feat/tool-name → feat(tool-name): 简述改动 / describe the change. Squash Merge only. -->
+
 ## 改动 / Change
 
 <!-- 工具、关联 Issue、改动前后行为、明确不变的边界。 Tool, issue, before/after and unchanged behavior. -->

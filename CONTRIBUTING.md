@@ -52,9 +52,22 @@ python3 -B tests/test_checks.py
 gitleaks git --redact --no-banner .
 ```
 
+## 分支和 PR 标题
+
+从最新 main 建分支。分支名用 `类型/简短名称`，PR 标题用 `类型(范围): 说明`。名称和范围使用小写英文字母、数字和单个连字符。范围可省略，省略时去掉括号。破坏性变更在冒号前加 `!`。英文冒号后空一格，说明可用中文或英文。
+
+`feat` · `fix` · `docs` · `refactor` · `perf` · `test` · `build` · `ci` · `chore` · `style` · `revert`
+
+```sh
+python3 -B scripts/pr_naming.py feat/windows-desktop-suggest 'feat(codex-suggest): add Windows desktop helper'
+python3 -B scripts/pr_naming.py fix/git-identity-email 'fix(git-identity): 修复邮箱匹配问题'
+```
+
+必需检查 **PR naming** 会在修改标题后重新运行。仅本仓库 Release Please 和 Terminal Demo 的 Dependabot 专用分支豁免分支命名检查，标题仍需合规。开发时的临时提交不限格式。Squash Merge 默认使用 PR 标题，合并时保留该标题。
+
 ## 提交与评审
 
 1. 从最新 main 建分支，一个 PR 解决一个问题。修复先复现并写失败测试，再修改实现。人和 AI 遵守相同规则，提交者负责复核每一处变更。
 2. [Checks](.github/workflows/checks.yml) 每次检查代码、敏感信息和双语文档。PR 按目录执行工具测试，跨工具改动取并集。纯文档和图片跳过工具测试。公共代码、新目录、main 和手动运行执行全套。
 3. 评审人沿用户输入到最终结果核对行为、同类调用方和失败路径。涉及身份、配置、费用或日志时，核对默认值、脱敏和撤销。对照 [研发经验](LESSONS.md) 检查已有风险。阻塞意见给出文件位置、复现步骤和通过标准。
-4. 解决所有讨论并通过必需检查后合并，建议 Squash 并遵循[发布约定](RELEASING.md)。收到外部 PR 时先检查工作流和依赖，再决定是否允许运行。仅有一位维护者时不强制他人批准，增加有写权限的维护者后再启用一人审批。
+4. 解决所有讨论并通过必需检查后合并，仅允许 Squash Merge，遵循[发布约定](RELEASING.md)。收到外部 PR 时先检查工作流和依赖，再决定是否允许运行。仅有一位维护者时不强制他人批准，增加有写权限的维护者后再启用一人审批。

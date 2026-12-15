@@ -52,9 +52,22 @@ python3 -B tests/test_checks.py
 gitleaks git --redact --no-banner .
 ```
 
+## Branches and PR titles
+
+Start from current main. Use `type/short-name` for the branch and `type(scope): description` for the PR. Use lowercase letters, digits and single hyphens in the name and optional scope. Omit the parentheses if there is no scope. Insert `!` before the colon for a breaking change. Descriptions can be in English or Chinese.
+
+`feat` · `fix` · `docs` · `refactor` · `perf` · `test` · `build` · `ci` · `chore` · `style` · `revert`
+
+```sh
+python3 -B scripts/pr_naming.py feat/windows-desktop-suggest 'feat(codex-suggest): add Windows desktop helper'
+python3 -B scripts/pr_naming.py fix/git-identity-email 'fix(git-identity): 修复邮箱匹配问题'
+```
+
+The required **PR naming** check runs again on title edits. Only the repository's Release Please and Terminal Demo Dependabot branches get a branch-name exception. Their titles are checked too. Intermediate commits are unrestricted. Squash Merge uses the PR title by default. Keep that title when merging.
+
 ## Pull requests and review
 
 1. Branch from current main and keep each PR focused. Reproduce bugs with a failing test before fixing them. The same rules apply to people and agents. Authors verify every change.
 2. [Checks](.github/workflows/checks.yml) always verifies code quality, secrets and bilingual docs. PRs test all affected tools. Documentation and images alone skip tool tests. Shared code, unknown directories, main and manual runs trigger the full suite.
 3. Trace inputs to results, including related callers and failures. Check defaults, redaction and recovery for changes involving identity, configuration, costs or logs. Consult [lessons](LESSONS.en.md). Give a location, reproduction steps and acceptance criteria for blocking feedback.
-4. Resolve discussions and pass required checks before merging. Prefer squash and follow [release conventions](RELEASING.en.md). Review workflows and dependencies before authorizing external runs. Require one approval once a second maintainer has write access.
+4. Resolve discussions and pass required checks before merging. Use Squash Merge only and follow [release conventions](RELEASING.en.md). Review workflows and dependencies before authorizing external runs. Require one approval once a second maintainer has write access.
