@@ -82,6 +82,18 @@ fi
 
 ### How many extra tokens did Suggest use?
 
+**Suggest used 7,639,181 extra tokens across four sessions.** A seven-day snapshot on Dec 15, 2026 captured usage for all 65 requests. Of 51 suggestions shown, **14 were accepted as drafts (27.45%)**. Acceptance puts text in the editor. Only Enter sends it.
+
+| Highlighted metric | Calculation | Result |
+|---|---|---:|
+| Over main | 7,639,181 ÷ 161,983,351 main tokens | **+4.72%** |
+| Suggest share | 7,639,181 ÷ 169,622,532 combined tokens | **4.50%** |
+| Uncached input share | 309,269 ÷ 1,893,445 combined uncached input tokens | **16.33%** |
+
+Suggest used 7,637,245 input tokens, including **7,327,976 cached (95.95%)**, plus 1,936 output tokens. The totals include requests that produced no visible suggestion. These ratios describe token usage, not billing. Earlier turns in resumed sessions can lower the reported share.
+
+**Check your own usage**
+
 Rebuild and start or resume a session with the new binary. Run these commands from the tool directory. Omit `./bin/` if you installed the shortcut. Reports read local files without making model requests.
 
 ```sh
@@ -89,14 +101,6 @@ Rebuild and start or resume a session with the new binary. Run these commands fr
 ./bin/codex-suggest stats --days 7 --by-session
 ./bin/codex-suggest stats --json
 ```
-
-**The first line highlights the suggestion share, uncached input share and overhead.** In the isolated test, the main session used 207 tokens. The suggestion used 105 tokens (100 input and 5 output). The combined total was 312 tokens. These are mock values.
-
-| Highlight | Calculation | Test result |
-| --- | --- | ---: |
-| **Suggest share** | Suggest ÷ (main + Suggest) | **33.65%** |
-| Uncached input share | 20 uncached suggestion inputs ÷ (72 uncached main inputs + 20) | **21.74%** |
-| Over main | Suggest ÷ main | **50.72%** |
 
 **Scope** covers sessions with a suggestion attempt in the selected period. The report matches session fingerprints to local files in `sessions/` and `archived_sessions/`. It subtracts the last cumulative `token_count` snapshot before the window from the latest one. Main usage includes all turns in the window, even those without suggestions. By default it includes the full main session history, which can predate tracking in resumed sessions. The report sums token counts before calculating percentages.
 
