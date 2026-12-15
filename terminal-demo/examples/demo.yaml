@@ -1,0 +1,15 @@
+title: release — zsh
+steps:
+  - type: npm test
+    ms: 800
+  - key: Enter
+  - output: "PASS  12 tests"
+  - focus: last
+    zoom: 1.5
+    ms: 1800
+  - type: npm run build
+    ms: 1050
+  - key: Enter
+  - output: "Built  dist/app.js  (32 kB)"
+  - focus: last
+    ms: 2200

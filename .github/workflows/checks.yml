@@ -27,6 +27,13 @@ jobs:
           python3 -B codex-suggest/tests/test_hosts.py
           python3 -B codex-suggest/tests/test_stats.py
           python3 -B codex-suggest/tests/test_shares.py
+      - name: Render a terminal demo in isolation
+        working-directory: terminal-demo
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          ./bin/terminal-demo render examples/demo.yaml -o "$RUNNER_TEMP/demo.gif"
+          ./bin/terminal-demo render examples/preview.yaml -o "$RUNNER_TEMP/preview.gif"
       - name: Test the suggestion filter
         run: |
           rustc --test codex-suggest/tests/suggestion.rs -o "$RUNNER_TEMP/filter-tests"

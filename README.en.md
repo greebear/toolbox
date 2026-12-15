@@ -43,6 +43,22 @@ Preview a follow-up in Codex CLI. Press Tab to edit it, Enter to send, or Esc to
 
 </td>
 </tr>
+<tr>
+<td width="42%" valign="middle">
+
+### [Terminal Demo](terminal-demo/README.en.md)
+
+Turn a short YAML script into a looping terminal GIF. Highlight the line that matters, entirely offline.
+
+[Quick start](terminal-demo/GUIDE.en.md#setup) · [Agent prompt](terminal-demo/GUIDE.en.md#agent)
+
+</td>
+<td width="58%" valign="middle">
+
+[![Typing npm test, pressing Enter and zooming in on the result](assets/terminal-demo-preview.gif)](terminal-demo/README.en.md)
+
+</td>
+</tr>
 </table>
 
 ## Read and verify locally

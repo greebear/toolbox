@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+import {existsSync,readFileSync,writeFileSync,statSync} from 'node:fs'
+import {parseDocument} from 'yaml'
+import {plan} from '../src/timeline.js'
+import {render} from '../src/render.js'
+
+const usage = 'terminal-demo render demo.yaml [-o demo.gif]'
+
+/** 读取单份本地 YAML，禁用别名展开，拒绝有歧义的配置。 */
+function read(path) {
+  const info = statSync(path)
+  if (!info.isFile() || info.size > 65536) throw Error('需要 64 KiB 内的文件 / expected file ≤64 KiB')
+  const doc = parseDocument(readFileSync(path,'utf8'),{prettyErrors:false})
+  if (doc.errors.length || doc.warnings.length) throw doc.errors[0] ?? doc.warnings[0]
+  return doc.toJS({maxAliasCount:0})
+}
+
+/** 解析命令行，仅创建新的 GIF 文件，不执行演示中的文字。 */
+async function main(args) {
+  if (!args.length || ['--help','-h'].includes(args[0])) return console.log(usage)
+  const [command,input,flag,dest] = args
+  if (command !== 'render' || !/\.ya?ml$/i.test(input) ||
+      !(args.length === 2 || (args.length === 4 && flag === '-o' && /\.gif$/i.test(dest))))
+    throw Error(usage)
+  const output = dest ?? input.replace(/\.ya?ml$/i,'.gif')
+  if (existsSync(output)) throw Error('文件已存在，请用 -o 指定新文件 / file exists')
+  const doc = read(input)
+  const frames = plan(doc)
+  const gif = await render(frames,doc.title)
+  writeFileSync(output,gif,{flag:'wx'})
+  console.log(output, '·', frames.reduce((sum,f)=>sum+f.ms,0)/1000+'s', '·', gif.length+' bytes')
+}
+
+main(process.argv.slice(2)).catch(err=>{
+  console.error(err.code === 'EEXIST' ? '文件已存在，请用 -o 指定新文件 / file exists' : err.message)
+  process.exitCode = 1
+})

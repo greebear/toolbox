@@ -43,6 +43,22 @@
 
 </td>
 </tr>
+<tr>
+<td width="42%" valign="middle">
+
+### [Terminal Demo](terminal-demo/README.md)
+
+写几行 YAML，把命令、按键和关键输出做成循环 GIF。全程离线渲染，无需录屏或模型调用。
+
+[快速开始](terminal-demo/GUIDE.md#setup) · [AI 提示词](terminal-demo/GUIDE.md#agent)
+
+</td>
+<td width="58%" valign="middle">
+
+[![输入 npm test，回车后放大测试结果](assets/terminal-demo-preview.gif)](terminal-demo/README.md)
+
+</td>
+</tr>
 </table>
 
 ## 在本地阅读和验证
