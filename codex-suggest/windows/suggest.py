@@ -48,6 +48,7 @@ def focus():
         return
     if f.GetValuePattern().Value.strip():
         return
+    editor = f
     rect = f.BoundingRectangle
     if rect.width() < 240:
         return
@@ -57,12 +58,30 @@ def focus():
             return
         if f.ControlTypeName == "DocumentControl":
             if f.Name and w == U.GetForegroundWindow():
-                return w, f.Name, rect
+                return w, f.Name, rect, editor, f
             return
 
 
 def log(state):
-    (BASE / "status.txt").write_text(time.strftime("%F %T ") + state, encoding="utf8")
+    path = BASE / "status.txt"
+    previous = (
+        path.read_text(encoding="utf8").splitlines()[-19:] if path.exists() else []
+    )
+    line = time.strftime("%F %T ") + state
+    if not previous or previous[-1][20:] != state:
+        path.write_text("\n".join(previous + [line]) + "\n", encoding="utf8")
+
+
+def reading_rect(ctx):
+    # Keep the preview anchored while the user selects text in this document.
+    if len(ctx) < 5:
+        return
+    w, name, _, editor, document = ctx
+    if U.GetForegroundWindow() != w or document.Name != name or editor.IsOffscreen:
+        return
+    rect = editor.BoundingRectangle
+    if rect.width() >= 240 and not editor.GetValuePattern().Value.strip():
+        return rect
 
 
 # A non-activating native window leaves the composer focused.
@@ -121,9 +140,14 @@ def insert(s):
 U.SetWindowsHookExW.restype = c.c_void_p
 
 
-def show(ctx, path, stamp, s, turn=None):
-    w, name, r = ctx
-    hwnd, font = popup(r, s)
+def show(ctx, path, stamp, s, turn=None, status=False):
+    w, name, r = ctx[:3]
+
+    def draw(rect):
+        return popup(rect, s, "  Suggest · Esc 关闭    ") if status else popup(rect, s)
+
+    hwnd, font = draw(r)
+    active = len(ctx) < 5 or ctx[3].HasKeyboardFocus
     action = []
 
     @c.WINFUNCTYPE(c.c_ssize_t, c.c_int, c.c_size_t, c.POINTER(wt.DWORD))
@@ -132,33 +156,17 @@ def show(ctx, path, stamp, s, turn=None):
             code == 0
             and msg in (256, 260)
             and not action
+            and active
             and U.GetForegroundWindow() == w
         ):
             vk = info[0]
-            if vk in (9, 39, 27) and not any(
+            if (vk == 27 or (not status and vk in (9, 39))) and not any(
                 U.GetAsyncKeyState(k) & 32768 for k in (16, 17, 18, 91, 92)
             ):
                 action.append(vk)
                 return 1
-            # Let paging and navigation through the answer pass through.
-            if vk not in (
-                16,
-                17,
-                18,
-                33,
-                34,
-                35,
-                36,
-                38,
-                40,
-                160,
-                161,
-                162,
-                163,
-                164,
-                165,
-            ):
-                action.append(0)
+            # Only the actual editor value indicates typing. Copying and
+            # navigating the reply must not discard the cached suggestion.
         return U.CallNextHookEx(None, code, msg, info)
 
     hook = U.SetWindowsHookExW(13, key, None, 0)
@@ -172,15 +180,31 @@ def show(ctx, path, stamp, s, turn=None):
                 U.TranslateMessage(c.byref(msg))
                 U.DispatchMessageW(c.byref(msg))
             if U.GetForegroundWindow() != w:
+                log("hidden: window changed")
                 return
             if action or time.monotonic() > check:
                 now = focus()
-                if not now or now[:2] != ctx[:2] or str(now[2]) != str(r):
+                if now and now[:2] != ctx[:2]:
+                    log("hidden: conversation changed")
                     return
+                active = bool(now)
+                if action and not active:
+                    log("hidden: focus changed before acceptance")
+                    return
+                rect = now[2] if active else reading_rect(ctx)
+                if not rect:
+                    log("hidden: editor unavailable or nonempty")
+                    return
+                if str(rect) != str(r):
+                    new_hwnd, new_font = draw(rect)
+                    U.DestroyWindow(hwnd)
+                    G.DeleteObject(font)
+                    hwnd, font, r = new_hwnd, new_font, rect
                 if path.stat().st_size != stamp:
                     stamp = path.stat().st_size
                     ev = last_event(path)
                     if not ev or ev[:2] != ("task_complete", turn):
+                        log("hidden: turn changed")
                         return
                 check = time.monotonic() + 0.25
                 if action:
@@ -193,6 +217,7 @@ def show(ctx, path, stamp, s, turn=None):
         G.DeleteObject(font)
     if (
         action
+        and not status
         and action[0] in (9, 39)
         and U.GetForegroundWindow() == w
         and path.stat().st_size == stamp
@@ -201,7 +226,7 @@ def show(ctx, path, stamp, s, turn=None):
         log("draft inserted")
         return True
     else:
-        log("dismissed")
+        log("dismissed: Esc" if action and action[0] == 27 else "stopped or changed")
         return True
 
 
@@ -214,6 +239,8 @@ def notice(ctx, text, until):
                 U.TranslateMessage(c.byref(msg))
                 U.DispatchMessageW(c.byref(msg))
             now = focus()
+            if not now and reading_rect(ctx):
+                now = ctx
             if not now or now[:2] != ctx[:2] or str(now[2]) != str(ctx[2]):
                 return
             time.sleep(0.18)
@@ -274,6 +301,8 @@ def run():
                 continue
             s, msg = cache[turn]
             now = focus()
+            if not now and reading_rect(ctx):
+                now = ctx
             if (
                 not now
                 or now[:2] != ctx[:2]
@@ -286,15 +315,8 @@ def run():
             current = last_event(path)
             if not current or current[:2] != event[:2]:
                 continue
-            if not s:
-                if msg.startswith("本轮"):
-                    log("no suggestion")
-                end = time.monotonic() + 3
-                notice(now, msg, lambda: time.monotonic() > end)
-                cache[turn] = None
-                continue
-            log("suggestion visible")
-            if show(now, path, stamp, s, turn):
+            log("suggestion visible" if s else "status visible: " + msg)
+            if show(now, path, stamp, s or msg, turn, status=not s):
                 cache[turn] = None
             else:
                 last = None

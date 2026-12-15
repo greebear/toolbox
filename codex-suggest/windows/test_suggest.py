@@ -95,6 +95,38 @@ with tempfile.TemporaryDirectory() as tmp:
         s.show(ctx, path, path.stat().st_size, "still here")
         put.assert_called_once_with("still here")
         assert elapsed[0] == 601
+    # Reading a reply can blur or move the composer. Copy is not dismissal.
+    from types import SimpleNamespace
+
+    moved = s.ui.Rect(-3000, 520, -2100, 620)
+    editor = SimpleNamespace(
+        IsOffscreen=False,
+        BoundingRectangle=moved,
+        HasKeyboardFocus=True,
+        GetValuePattern=lambda: SimpleNamespace(Value=""),
+    )
+    anchored = (*ctx, editor, SimpleNamespace(Name="mock"))
+    for status in (True, False):
+        elapsed[0] = 1
+
+        def read_reply(_):
+            elapsed[0] += 100
+            assert elapsed[0] <= 301
+            key = {101: 67, 201: 34, 301: 27}[elapsed[0]]
+            reader.cb(0, 256, s.c.pointer(s.wt.DWORD(key)))
+
+        with (
+            patch.object(s, "popup", return_value=(0, 0)) as draw,
+            patch.object(s, "focus", side_effect=[None, None, ctx, ctx]),
+            patch.object(s, "insert") as put,
+            patch.object(s, "U", reader),
+            patch.object(s, "log"),
+            patch.object(s.time, "monotonic", side_effect=lambda: elapsed[0]),
+            patch.object(s.time, "sleep", side_effect=read_reply),
+        ):
+            assert s.show(anchored, path, path.stat().st_size, "preview", status=status)
+            assert elapsed[0] == 301 and draw.call_count == 3
+            put.assert_not_called()
     # A focus change between the key event and insertion invalidates the draft.
     vk = 9
     with (
