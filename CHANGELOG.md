@@ -1,4 +1,21 @@
-# 更新日志 / Changelog
+# Changelog
+
+## 0.1.0 (2026-12-15)
+
+
+### 修复 / Fixes
+
+* **ci:** 在主分支检查通过后直接调用发布流程 ([#10](https://github.com/greebear/toolbox/issues/10)) ([ce7ff41](https://github.com/greebear/toolbox/commit/ce7ff41f8ce0e10f6b79d68a1d2641c3cadc0511))
+* **ci:** 等待发布检查终态并容忍短暂的查询失败 ([#11](https://github.com/greebear/toolbox/issues/11)) ([1e14867](https://github.com/greebear/toolbox/commit/1e14867490a26d3419a63425553741c3b017eaff))
+
+
+### 文档 / Documentation
+
+* **terminal-demo:** 前置渲染内存和 GIF 体积实测对比，区分两组测试基准 ([050c274](https://github.com/greebear/toolbox/commit/050c274ec57c900ab59b912d7a6f371838e2933e))
+* **terminal-demo:** 展示离线渲染优势与 GIF 差分编码实测结果 ([f5aaedc](https://github.com/greebear/toolbox/commit/f5aaedcac711056f7c7f733ae2017622379044df))
+* 说明维护者授权与自动发布流程 ([#9](https://github.com/greebear/toolbox/issues/9)) ([9a536d7](https://github.com/greebear/toolbox/commit/9a536d7f39cf4d9541acaff173b18c5c7e973405))
+
+## 更新日志 / Changelog
 
 [GitHub Releases](https://github.com/greebear/toolbox/releases) · [发布流程](RELEASING.md) · [Release guide](RELEASING.en.md)
 
