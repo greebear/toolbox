@@ -8,6 +8,8 @@
 
 [构建指南](GUIDE.md#setup) · [使用与卸载](GUIDE.md#usage) · [测试说明](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)
 
+[Windows 桌面助手（实验性）](GUIDE.md#windows)
+
 </div>
 
 ![按 Tab 接受灰色建议，再补充跨年测试条件](../assets/codex-suggest-demo.gif)

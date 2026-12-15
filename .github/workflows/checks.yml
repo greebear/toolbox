@@ -29,3 +29,17 @@ jobs:
         run: |
           rustc --test codex-suggest/tests/suggestion.rs -o "$RUNNER_TEMP/filter-tests"
           "$RUNNER_TEMP/filter-tests"
+
+  windows-suggest:
+    name: Windows desktop helper (offline)
+    runs-on: windows-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: codex-suggest/windows
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: py -3.13 -m pip install -r requirements.txt
+      - run: py -3.13 -B test_suggest.py

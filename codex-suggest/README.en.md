@@ -8,6 +8,8 @@ Preview your next message in Codex CLI. Press **Tab** or **→** to edit, **Ente
 
 [Build](GUIDE.en.md#setup) · [Usage and removal](GUIDE.en.md#usage) · [Tests](GUIDE.en.md#verify) · [Agent prompt](GUIDE.en.md#agent)
 
+[Experimental Windows desktop companion](GUIDE.en.md#windows)
+
 </div>
 
 ![A grey suggestion and the draft after Tab and editing](../assets/codex-suggest-demo.en.gif)

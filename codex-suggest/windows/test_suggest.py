@@ -1,0 +1,105 @@
+import json
+import sqlite3
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+import suggest as s
+from predict import clean, last_event, predict, resolve
+
+assert clean(" 测试 ") == "测试"
+for x in ("none", "/run", "!cmd", "a\nb", "a\u202eb", "a" * 121, ""):
+    assert not clean(x)
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp) / "test.jsonl"
+
+    def add(t, **kw):
+        with path.open("a", encoding="utf8") as f:
+            f.write(
+                json.dumps(
+                    dict(type="event_msg", payload=dict(type=t, turn_id="1", **kw)),
+                    separators=(",", ":"),
+                )
+                + "\n"
+            )
+
+    add("task_started")
+    add(
+        "item_completed",
+        item=dict(type="UserMessage", content=[dict(type="text", text="问题")]),
+    )
+    add("task_complete", completed_at=1, last_agent_message="回答")
+    assert last_event(path) == ("task_complete", "1", 1, "问题", "回答")
+    ctx = (123, "mock", s.ui.Rect(-3000, 500, -2100, 600))
+    real = s.U
+
+    class Mock:
+        def __getattr__(self, k):
+            return getattr(real, k)
+
+        def GetForegroundWindow(self):
+            return 123
+
+        def GetAsyncKeyState(self, k):
+            return 0
+
+        def SetWindowsHookExW(self, n, cb, h, t):
+            assert cb(0, 256, s.c.pointer(s.wt.DWORD(vk))) == 1
+            return 1
+
+        def UnhookWindowsHookEx(self, *a):
+            pass
+
+    for vk in [9, 39, 27]:
+        with (
+            patch.object(s, "popup", return_value=(0, 0)),
+            patch.object(s, "focus", return_value=ctx),
+            patch.object(s, "insert") as put,
+            patch.object(s, "U", Mock()),
+            patch.object(s, "log"),
+        ):
+            s.show(ctx, path, path.stat().st_size, "中文草稿")
+            assert put.call_count == int(vk != 27)
+    with patch.object(s.U, "SendInput", side_effect=lambda n, data, size: n) as send:
+        s.insert("中文草稿")
+        n, arr, size = send.call_args.args
+        assert n == 8 and size == 40 and all(not e.vk and e.scan != 13 for e in arr)
+    # A focus change between the key event and insertion invalidates the draft.
+    vk = 9
+    with (
+        patch.object(s, "popup", return_value=(0, 0)),
+        patch.object(s, "focus", return_value=(123, "other chat", ctx[2])),
+        patch.object(s, "insert") as put,
+        patch.object(s, "U", Mock()),
+    ):
+        s.show(ctx, path, path.stat().st_size, "stale")
+        put.assert_not_called()
+    add("task_started")
+    assert last_event(path)[0] == "task_started"
+    with patch("predict.HOME", Path(tmp)):
+        with sqlite3.connect(Path(tmp) / "state_5.sqlite") as db:
+            db.execute("create table threads(id,rollout_path,archived,source,name)")
+            for i in ["a", "b"]:
+                f = Path(tmp) / "sessions" / ("rollout-" + i + ".jsonl")
+                db.execute(
+                    "insert into threads values(?,?,0,'vscode','example')", (i, str(f))
+                )
+                db.commit()
+                assert resolve("example") == (f if i == "a" else None)
+        db.close()
+    with patch("predict.subprocess.Popen") as proc:
+        assert not predict("token=example", "answer")
+        proc.assert_not_called()
+    with (
+        patch("predict.engine", return_value="codex.exe"),
+        patch("predict.subprocess.Popen") as proc,
+    ):
+        child = proc.return_value.__enter__.return_value
+        child.communicate.return_value = (b"Add a test", None)
+        child.returncode = 0
+        assert predict("example question", "example answer") == "Add a test"
+        cmd = proc.call_args.args[0]
+        assert "--ephemeral" in cmd and cmd[cmd.index("--sandbox") + 1] == "read-only"
+        assert "example question" not in " ".join(cmd)
+        assert b"example question" in child.communicate.call_args.args[0]
+print("passed")
