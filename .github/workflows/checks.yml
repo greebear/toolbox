@@ -26,6 +26,7 @@ jobs:
           for file in codex-suggest/build.sh codex-suggest/bin/*; do bash -n "$file"; done
           python3 -B codex-suggest/tests/test_hosts.py
           python3 -B codex-suggest/tests/test_stats.py
+          python3 -B codex-suggest/tests/test_shares.py
       - name: Test the suggestion filter
         run: |
           rustc --test codex-suggest/tests/suggestion.rs -o "$RUNNER_TEMP/filter-tests"

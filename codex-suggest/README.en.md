@@ -32,7 +32,7 @@ Preview your next message in Codex CLI. Press **Tab** or **→** to edit, **Ente
 > [!IMPORTANT]
 > Each eligible turn can send one extra request with session context to your current model provider. Charges may apply even if no suggestion appears. A prediction never grants permission.
 
-**Measure the overhead.** Run [`codex-suggest stats`](GUIDE.en.md#stats) to see suggestion input, cached input, output and acceptance rate. Missing usage is flagged separately.
+**Measure the overhead.** Run [`codex-suggest stats`](GUIDE.en.md#stats) to highlight **share of total tokens, share of uncached input and overhead relative to the main session**. Add `--by-session` to compare sessions. Missing usage leaves the affected percentage blank.
 
 ## How it works
 

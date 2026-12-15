@@ -1,10 +1,13 @@
-"""只读汇总当前 CODEX_HOME 下的建议用量，不载入会话或凭证。"""
+"""本地只读汇总建议用量及匹配的主会话 token 快照。"""
 import argparse
 from collections import Counter, defaultdict
+from datetime import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import sys
 import time
 
 END = {"error", "timeout", "cancel", "result"}
@@ -97,9 +100,119 @@ def fmt(value, spec=","):
     return format(value, spec) if value is not None else "—"
 
 
+def session_files(home, wanted):
+    """只按文件名匹配发起过预测的会话，不解析其他会话的内容。"""
+    paths = defaultdict(list)
+    if wanted:
+        for name in ("sessions", "archived_sessions"):
+            folder = home / name
+            if folder.is_symlink():
+                continue
+            for path in folder.rglob("rollout-*.jsonl"):
+                key = hashlib.sha256(path.stem[-36:].encode()).hexdigest()[:16]
+                if key in wanted and not path.is_symlink() and path.is_file():
+                    paths[key].append(path)
+    return paths
+
+
+def snapshots(path):
+    """逐行筛选主会话用量事件，不提取或输出聊天内容。"""
+    with path.open("rb") as stream:
+        for line in stream:
+            if b'"token_count"' not in line or b'"event_msg"' not in line:
+                continue
+            event = json.loads(line)
+            if event["type"] != "event_msg" or event["payload"]["type"] != "token_count":
+                continue
+            info = event["payload"].get("info")
+            if info is not None:
+                stamp = datetime.fromisoformat(event["timestamp"].replace("Z", "+00:00"))
+                yield stamp.timestamp(), info["total_token_usage"]
+
+
+def checked_snapshot(usage, previous):
+    """校验累计输入和输出；缓存明细不可信时保留总量，但不推算未缓存比例。"""
+    inputs, outputs = usage["input_tokens"], usage["output_tokens"]
+    if type(inputs) is not int or type(outputs) is not int or inputs < previous[0] or outputs < previous[1]:
+        raise ValueError
+    cached = usage.get("cached_input_tokens")
+    if type(cached) is not int or previous[2] is None or not 0 <= cached - previous[2] <= inputs - previous[0]:
+        cached = None
+    return inputs, outputs, cached
+
+
+def main_usage(paths, since):
+    """以窗口前的最后一条累计值为基线，忽略重复快照，回退或缺失时放弃计算。"""
+    if len(paths) != 1:
+        return None
+    previous = baseline = (0, 0, 0)
+    try:
+        for ts, usage in snapshots(paths[0]):
+            previous = checked_snapshot(usage, previous)
+            if ts < since:
+                baseline = previous
+    except (OSError, KeyError, ValueError, TypeError, AttributeError):
+        return None
+    inputs, outputs = previous[0] - baseline[0], previous[1] - baseline[1]
+    if inputs + outputs:
+        cached = previous[2] - baseline[2] if previous[2] is not None else None
+        return dict(input=inputs, output=outputs, cached=cached)
+
+
+def compared(groups, mains):
+    """先汇总同一批会话的分子和分母，再计算总占比、未缓存输入占比和增幅。"""
+    data = summary(groups)
+    data["main_missing"] = mains.count(None)
+    main = tokens(mains if not data["main_missing"] else [])
+    data["main_total"] = main["total"]
+    data["main_uncached"] = main["uncached"]
+    data.update(combined_total=None, suggest_share=None, overhead=None, uncached_input_share=None)
+    if data["complete"] and main["total"] is not None:
+        data["combined_total"] = main["total"] + data["total"]
+        data["suggest_share"] = ratio(data["total"], data["combined_total"])
+        data["overhead"] = ratio(data["total"], main["total"])
+        if data["uncached"] is not None and main["uncached"] is not None:
+            data["uncached_input_share"] = ratio(data["uncached"], main["uncached"] + data["uncached"])
+    return data
+
+
+def collect(home, since, by_session):
+    """汇总时间范围内的建议及对应主会话，每个会话只读取一次。"""
+    groups = load(home / "suggest-usage.jsonl", since)
+    sessions = defaultdict(list)
+    for group in groups:
+        sessions[group["start"]["session"]].append(group)
+    paths = session_files(home, sessions)
+    mains = {key: main_usage(paths[key], since) for key in sessions}
+    data = compared(groups, list(mains.values()))
+    if by_session:
+        data["sessions"] = {k: compared(v, [mains[k]]) for k, v in sessions.items()}
+    return data
+
+
+def highlight(value):
+    """在彩色终端突出百分比；纯文本、重定向或禁用颜色时使用方括号。"""
+    text = fmt(value, ".2%")
+    if not sys.stdout.isatty() or "NO_COLOR" in os.environ or os.getenv("TERM") == "dumb":
+        return f"[{text}]"
+    return f"\033[1;96m{text}\033[0m"
+
+
+def headline(s, en):
+    """先展示两种占比与增幅，并列明分母及不可用原因。"""
+    labels = ("Suggest share", "Uncached input share", "Over main") if en else (
+        "Suggest 总占比", "未缓存输入占比", "相对主会话增幅")
+    fields = ("suggest_share", "uncached_input_share", "overhead")
+    print("  ".join(f"{label} {highlight(s[key])}" for label, key in zip(labels, fields)))
+    if s["main_missing"]:
+        print("Sessions missing main usage" if en else "缺少主会话用量的会话数", s["main_missing"])
+    print("Main / combined" if en else "主会话 / 合计", fmt(s["main_total"]), "/", fmt(s["combined_total"]))
+
+
 def report(s, en):
     """在终端突出显示已知小计和未计量的请求数量。"""
-    title = ("Total" if en else "合计") if s["complete"] else ("Known subtotal" if en else "已知小计")
+    headline(s, en)
+    title = ("Suggestions" if en else "建议用量") if s["complete"] else ("Known subtotal" if en else "已知小计")
     print(f"Codex Suggest   {title}  {fmt(s['total'])} tokens")
     print("Measured / attempts" if en else "已计量 / 发起", f"{s['measured']} / {s['attempts']}")
     if s["unknown"]:
@@ -110,9 +223,13 @@ def report(s, en):
     print("Shown / accepted / Esc" if en else "展示 / 接受 / Esc", s["shown"], "/", s["accepted"], "/",
           s["dismissed"], f"({fmt(s['acceptance_rate'], '.2%')})")
     print("Tokens per acceptance" if en else "每次接受平均 token", fmt(s["tokens_per_accept"], ",.1f"))
+    if s.get("sessions"):
+        print("Share · last attempt · session · coverage · Suggest / total" if en else
+              "占比 · 最近采样 · 会话 · 已计量/发起 · 建议/合计")
     for session, row in s.get("sessions", {}).items():
         date = time.strftime("%Y-%m-%d %H:%M", time.localtime(row["last_attempt"]))
-        print(f"  {date}  {session}  {row['measured']}/{row['attempts']}  {fmt(row['total'])} tokens")
+        print(f"  {highlight(row['suggest_share'])}  {date}  {session}  {row['measured']}/{row['attempts']}"
+              f"  {fmt(row['total'])} / {fmt(row['combined_total'])} tokens")
 
 
 def options():
@@ -132,13 +249,8 @@ def main():
     """读取当前用户的预测记录，输出全局统计和可选的匿名会话明细。"""
     args = options()
     home = Path(os.getenv("CODEX_HOME") or Path.home() / ".codex")
-    groups = load(home / "suggest-usage.jsonl", time.time() - args.days * 86400 if args.days else 0)
-    data = summary(groups)
-    if args.by_session:
-        sessions = defaultdict(list)
-        for group in groups:
-            sessions[group["start"]["session"]].append(group)
-        data["sessions"] = {k: summary(v) for k, v in sessions.items()}
+    since = time.time() - args.days * 86400 if args.days else 0
+    data = collect(home, since, args.by_session)
     if args.json:
         print(json.dumps(data, indent=2))
     else:

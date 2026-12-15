@@ -14,6 +14,7 @@ fi
 mkdir -p .build/bin
 python3 -B tests/test_hosts.py
 python3 -B tests/test_stats.py
+python3 -B tests/test_shares.py
 bin/fetch-hosts .build/deps
 rustc --test tests/suggestion.rs -o .build/check
 .build/check

@@ -125,6 +125,9 @@ def check_usage(home, key):
     stats = report(home)
     assert stats["total"] == 105 and stats["uncached"] == 20 and stats["complete"]
     assert stats["accepted"] == int(key != "Esc")
+    assert stats["suggest_share"] == 105 / 312 and stats["overhead"] == 105 / 207
+    assert stats["uncached_input_share"] == 20 / 92
+    assert stats["main_total"] == 207
     assert path.stat().st_mode & 0o777 == 0o600
     assert DRAFT not in path.read_text() and home not in path.read_text()
     assert [r["event"] for r in records] == ["start", "result", "shown", "dismiss" if key == "Esc" else "accept"]

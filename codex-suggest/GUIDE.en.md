@@ -90,11 +90,21 @@ Rebuild and start or resume a session with the new binary. Run these commands fr
 ./bin/codex-suggest stats --json
 ```
 
-Check **measured / attempts** first. In the isolated test, the main reply uses 207 tokens. The suggestion uses 100 input tokens (80 cached) and 5 output tokens. The report shows **1 / 1 and 105 suggestion tokens**, including 20 uncached input tokens. A filtered `NONE` or an Esc dismissal still counts. These mock values verify the arithmetic. Actual usage depends on the conversation.
+**The first line highlights the suggestion share, uncached input share and overhead.** In the isolated test, the main session used 207 tokens. The suggestion used 105 tokens (100 input and 5 output). The combined total was 312 tokens. These are mock values.
+
+| Highlight | Calculation | Test result |
+| --- | --- | ---: |
+| **Suggest share** | Suggest ÷ (main + Suggest) | **33.65%** |
+| Uncached input share | 20 uncached suggestion inputs ÷ (72 uncached main inputs + 20) | **21.74%** |
+| Over main | Suggest ÷ main | **50.72%** |
+
+**Scope** covers sessions with a suggestion attempt in the selected period. The report matches session fingerprints to local files in `sessions/` and `archived_sessions/`. It subtracts the last cumulative `token_count` snapshot before the window from the latest one. Main usage includes all turns in the window, even those without suggestions. By default it includes the full main session history, which can predate tracking in resumed sessions. The report sums token counts before calculating percentages.
+
+`--by-session` highlights each session’s share at the start of its row. With `NO_COLOR=1` or redirected output, brackets replace color. JSON returns decimal fractions in `suggest_share`, `uncached_input_share` and `overhead`. Missing main usage, incomplete metering or a zero denominator yields `—` or JSON `null` for the affected metric. A filtered `NONE` or an Esc dismissal still counts toward measured usage.
 
 | Metric | Definition |
 | --- | --- |
-| Total | Sum of `inputTokens + outputTokens` returned by each `thread/sample`. Input already includes cached tokens. Excludes main replies, other tools and subagents. |
+| Suggestions | Sum of `inputTokens + outputTokens` returned by each `thread/sample`. Input already includes cached tokens. Excludes main replies, other tools and subagents. |
 | Cache hit rate | Cached input divided by total input across measured requests. The upstream CLI may report absent cache details as zero. In that case the actual hit rate is unknown. |
 | Acceptance rate | Tab or → acceptances divided by suggestions shown. Repaints count once. Acceptance does not require sending. |
 | Tokens per acceptance | All suggestion tokens divided by acceptances. Shown as `—` for incomplete coverage or zero acceptances. |
@@ -114,6 +124,7 @@ After building, rerun the tests below. They use a temporary home directory, a mo
 
 ```sh
 python3 -B tests/test_stats.py
+python3 -B tests/test_shares.py
 python3 -B tests/test_update.py
 python3 -B tests/test_terminal.py
 ```
