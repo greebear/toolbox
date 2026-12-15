@@ -1,19 +1,19 @@
-# Contributing to Toolbox
+# 贡献指南
 
-[← Toolbox](README.md) · **English** · [简体中文](CONTRIBUTING.zh-CN.md)
+[← Toolbox](README.md) · **简体中文** · [English](CONTRIBUTING.en.md)
 
-Small fixes, translations, and standalone tools are welcome. Pick one change per pull request so reviewers can reproduce it.
+欢迎改进文档、翻译和独立工具。每个 PR 聚焦一个改动，方便其他人复现。
 
-## Add or update a tool
+## 新增或修改工具
 
-1. Use a short directory name such as `git-identity`. Keep source, tests, and setup instructions together.
-2. Document prerequisites, side effects, costs, verification, and undo steps. Include a copyable agent prompt and a manual path.
-3. Keep both `README.md` and `README.zh-CN.md` together. Keep each overview within one screen and put detailed steps in the two GUIDE files. Translate prose and agent prompts. Keep `sh` and `ini` blocks identical. Link each translation to its own language.
-4. Add new guides to `GUIDES` in [the documentation tests](tests/test_docs.py) and add an isolated smoke test to [Checks](.github/workflows/checks.yml).
+1. 使用 `git-identity` 这样的简短目录名，把源码、测试和安装说明放在一起。
+2. 写清依赖、改动范围、可能的费用、验证和撤销方法，同时提供手动步骤和可复制的 AI 提示词。
+3. 默认使用简体中文（`README.md`、`GUIDE.md`），英文版使用 `.en.md` 后缀。每份 README 控制在一屏以内，详细步骤放进两份 GUIDE。翻译说明和提示词，`sh` 与 `ini` 代码块保持相同，目录链接指向对应语言。
+4. 在[文档测试](tests/test_docs.py)的 `GUIDES` 中注册新指南，并在 [Checks](.github/workflows/checks.yml) 加入隔离测试。
 
-## Check locally
+## 本地验证
 
-From the repository root, run the relevant checks. The filter tests require `rustc`.
+在仓库根目录运行相关检查。过滤器测试需要 `rustc`。
 
 ```sh
 python3 -B tests/test_docs.py
@@ -26,8 +26,8 @@ rustc --test codex-suggest/tests/suggestion.rs -o "$tmp/filter-tests"
 git diff --check
 ```
 
-These checks skip the macOS build. For changes to the patch or terminal behavior, follow the [Mac guide](codex-suggest/GUIDE.md) and report which tests you ran.
+以上检查不编译 macOS 版本。若修改补丁或终端交互，请按 [Mac 指南](codex-suggest/GUIDE.md)实际验证，并注明跑过哪些测试。
 
-## Before publishing
+## 发布前
 
-Review `git diff --cached`, `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` locally. Use fictional examples. Keep credentials, private domains, personal paths, logs and built binaries out of issues and commits. Preserve upstream notices.
+在本机检查 `git diff --cached`、`git var GIT_AUTHOR_IDENT` 和 `git var GIT_COMMITTER_IDENT`。示例使用虚构数据。不要在 Issue 或提交中附带凭证、内部域名、个人路径、日志或编译产物。保留上游版权声明。

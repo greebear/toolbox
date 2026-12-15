@@ -1,17 +1,17 @@
 # Git Identity
 
-[← Toolbox](../README.md) · **English** · [简体中文](README.zh-CN.md)
+[← Toolbox](../README.md) · **简体中文** · [English](README.en.md)
 
-Automatically select the commit author and committer by remote host. One configuration covers existing and newly cloned repositories, regardless of their location.
+根据远程仓库域名自动选择 Git 作者和提交者的姓名与邮箱。配置一次即可覆盖已有仓库和新克隆的仓库，无需调整项目目录。
 
-![Work and GitHub remotes select separate commit emails](identity.svg)
+![工作仓库和 GitHub 仓库分别匹配独立的提交邮箱](identity.svg)
 
-**Requirements** · Git 2.36+ and separate hosts. Use one identity per repository. Push credentials are unchanged.
+**适用条件** · Git 2.36 及以上，工作与个人仓库使用不同域名，每个仓库仅对应一种身份。推送凭证保持不变。
 
-Preview on macOS or Linux with Python 3.9+. Run from the Toolbox root.
+在 macOS 或 Linux 上使用 Python 3.9 及以上版本，从仓库根目录预览配置。
 
 ```sh
 python3 git-identity/identity.py
 ```
 
-[Setup and undo](GUIDE.md#setup) · [Git-only setup](GUIDE.md#manual) · [Verify](GUIDE.md#verify) · [Agent prompt](GUIDE.md#agent)
+[配置与撤销](GUIDE.md#setup) · [纯 Git 配置](GUIDE.md#manual) · [验证身份](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)

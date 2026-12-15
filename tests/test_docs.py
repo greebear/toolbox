@@ -4,13 +4,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCALES = ("", ".zh-CN")
+LOCALES = ("", ".en")
 GUIDES = ("README", "git-identity/README", "codex-suggest/README",
           "git-identity/GUIDE", "codex-suggest/GUIDE", "CONTRIBUTING")
 
 
 def versions(guide):
-    """根据文档名返回各语言的路径，英文版排在第一位。"""
+    """根据文档名返回各语言的路径，简体中文版排在第一位。"""
     return [ROOT / (guide + suffix + ".md") for suffix in LOCALES]
 
 
@@ -21,6 +21,19 @@ def examples(path):
 
 
 class DocsTest(unittest.TestCase):
+    def test_default_language(self):
+        """检查默认文档使用中文，英文切换后仍指向同语言的指南。"""
+        for guide in GUIDES:
+            chinese, english = versions(guide)
+            for page, label in ((chinese, "简体中文"), (english, "English")):
+                with self.subTest(page=page):
+                    text = page.read_text(encoding="utf-8")
+                    self.assertIn(f"**{label}**", text)
+                    links = re.findall(r"\]\(([^)#]+\.md)(?:#[^)]*)?\)", text)
+                    for link in links:
+                        if Path(link).stem.split(".")[0] != Path(guide).name or "/" in link:
+                            self.assertEqual(link.endswith(".en.md"), page == english, link)
+
     def test_language_switcher(self):
         """逐页确认可以直接切换至其余语言的同一篇文档。"""
         for guide in GUIDES:
