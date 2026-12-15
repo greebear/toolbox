@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/greebear/toolbox/compare/v0.1.0...v0.1.1) (2026-12-15)
+
+
+### 修复 / Fixes
+
+* **ci:** 仅为已验证的发布提交启动原生 PR 检查 ([#12](https://github.com/greebear/toolbox/issues/12)) ([63e8b5e](https://github.com/greebear/toolbox/commit/63e8b5ee990c3afe051f5f28479345ba26f37123))
+
 ## 0.1.0 (2026-12-15)
 
 
