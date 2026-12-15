@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/greebear/toolbox/compare/v0.1.1...v0.1.2) (2026-12-15)
+
+
+### 文档 / Documentation
+
+* **codex-suggest:** 展示实测采纳率与额外 token 用量 ([#14](https://github.com/greebear/toolbox/issues/14)) ([1c83aea](https://github.com/greebear/toolbox/commit/1c83aea5564851928cc3fd1038dae6f63767cdcd))
+
 ## [0.1.1](https://github.com/greebear/toolbox/compare/v0.1.0...v0.1.1) (2026-12-15)
 
 
