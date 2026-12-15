@@ -1,6 +1,6 @@
 # Contributing to Toolbox
 
-[← Toolbox](README.en.md) · [简体中文](CONTRIBUTING.md) · **English**
+[← Toolbox](README.en.md) · [简体中文](CONTRIBUTING.md) · **English** · [Release guide](RELEASING.en.md)
 
 Small fixes, translations, and standalone tools are welcome. Pick one change per pull request so reviewers can reproduce it.
 

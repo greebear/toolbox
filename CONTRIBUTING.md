@@ -1,6 +1,6 @@
 # 贡献指南
 
-[← Toolbox](README.md) · **简体中文** · [English](CONTRIBUTING.en.md)
+[← Toolbox](README.md) · **简体中文** · [English](CONTRIBUTING.en.md) · [发布流程](RELEASING.md)
 
 欢迎改进文档、翻译和独立工具。每个 PR 聚焦一个改动，方便其他人复现。
 
