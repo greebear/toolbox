@@ -10,21 +10,15 @@
 2. 写清依赖、改动范围、可能的费用、验证和撤销方法，同时提供手动步骤和可复制的 AI 提示词。
 3. 默认使用简体中文（`README.md`、`GUIDE.md`），英文版使用 `.en.md` 后缀。README 首屏展示用途、示例或使用入口，正文说明设计、边界和源码目录。详细安装与撤销步骤放进两份 GUIDE。翻译说明和提示词，`sh` 与 `ini` 代码块保持相同，目录链接指向对应语言。
 4. 每个工具在中英文首页各占一行。左侧写用途、指南和 AI 提示词入口，右侧用循环 GIF 展示关键操作，点击进入对应语言的工具 README。完整演示放在工具页，首页标志不包含具体工具。
-5. [文档测试](tests/test_docs.py)会通过一级子目录中的 `GUIDE.md` 自动发现工具，检查中英文入口。为工具本身在 [Checks](.github/workflows/checks.yml) 中添加隔离测试。
+5. [文档测试](tests/test_docs.py)会通过一级子目录中的 `GUIDE.md` 自动发现工具，检查中英文入口。为工具本身在 [scripts/runner.py](scripts/runner.py) 中添加隔离测试。
 
 ## 本地验证
 
-在仓库根目录运行相关检查。过滤器测试需要 `rustc`。
+依赖、范围与排错见[开发速查](CODE_STANDARDS.md)。在仓库根目录运行以下命令。
 
 ```sh
-python3 -B tests/test_docs.py
-python3 -B git-identity/tests/test_identity.py
-python3 -B codex-suggest/tests/test_hosts.py
-for file in codex-suggest/build.sh codex-suggest/bin/*; do bash -n "$file"; done
-tmp=$(mktemp -d)
-rustc --test codex-suggest/tests/suggestion.rs -o "$tmp/filter-tests"
-"$tmp/filter-tests"
-git diff --check
+./scripts/check --setup
+./scripts/check
 ```
 
 以上检查不编译 macOS 版本。若修改补丁或终端交互，请按 [Mac 指南](codex-suggest/GUIDE.md)实际验证，并注明跑过哪些测试。
@@ -35,7 +29,7 @@ git diff --check
 
 ## 编码规范
 
-每个工具独立维护源码、测试和使用说明。新增工具时更新 [测试范围](scripts/checks.py)、[CI](.github/workflows/checks.yml) 和 [负责人](.github/CODEOWNERS)。行为变更同步中英文文档。公共接口说明输入、输出、失败方式和副作用。
+每个工具独立维护源码、测试和使用说明。新增工具时更新 [测试范围](scripts/checks.py)、[runner](scripts/runner.py) 和 [负责人](.github/CODEOWNERS)。行为变更同步中英文文档。公共接口说明输入、输出、失败方式和副作用。
 
 | 范围 | 规则 |
 | --- | --- |
@@ -43,14 +37,6 @@ git diff --check
 | Rust | rustfmt，Edition 2024。显式处理错误和取消，异步结果写回前检查所属会话。补丁模块按文件格式化。 |
 | Bash | shfmt 3.10.0，4 空格，ShellCheck 0.10.0。引用路径，保留失败退出码，写配置前提供恢复方式。 |
 | JavaScript | Node.js 22+，2 空格。提交依赖锁文件，运行语法检查与离线测试。 |
-
-备好上述工具后，在仓库根目录执行。需要自动排版时加 `--fix`，提交前检查差异。
-
-```sh
-python3 -B scripts/checks.py
-python3 -B tests/test_checks.py
-gitleaks git --redact --no-banner .
-```
 
 ## 分支和 PR 标题
 

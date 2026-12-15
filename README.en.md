@@ -2,7 +2,7 @@
 
 # ![Toolbox](assets/toolbox.svg) Toolbox
 
-[简体中文](README.md) · **English** · [Contributing](CONTRIBUTING.en.md) · [Issues](https://github.com/greebear/toolbox/issues/new/choose) · [![Checks](https://github.com/greebear/toolbox/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/greebear/toolbox/actions/workflows/checks.yml)
+[简体中文](README.md) · **English** · [Contributing](CONTRIBUTING.en.md) · [Quick checks](CODE_STANDARDS.en.md) · [Issues](https://github.com/greebear/toolbox/issues/new/choose) · [![Checks](https://github.com/greebear/toolbox/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/greebear/toolbox/actions/workflows/checks.yml)
 
 Developer tools you can run yourself or set up with a coding agent.
 

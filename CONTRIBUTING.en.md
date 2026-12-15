@@ -10,21 +10,15 @@ Small fixes, translations, and standalone tools are welcome. Pick one change per
 2. Document prerequisites, side effects, costs, verification, and undo steps. Include a copyable agent prompt and a manual path.
 3. Use `README.md` and `GUIDE.md` for Simplified Chinese by default. Use `.en.md` for English. Lead with the use case and setup links. Explain design decisions, limits and the code layout below the overview. Keep installation and recovery steps in the two GUIDE files. Translate prose and agent prompts. Keep `sh` and `ini` blocks identical. Link each translation to its own language.
 4. Add one row per tool to both homepages. Keep the description and guide links on the left. On the right, link a short, looping GIF of the key interaction to the matching tool README. Use a short demo on the tool page and keep the project logo independent of the catalog.
-5. [Documentation tests](tests/test_docs.py) discover tools by looking for `GUIDE.md` in top-level directories and check both languages. Add an isolated test for the tool to [Checks](.github/workflows/checks.yml).
+5. [Documentation tests](tests/test_docs.py) discover tools by looking for `GUIDE.md` in top-level directories and check both languages. Add an isolated test for the tool to [scripts/runner.py](scripts/runner.py).
 
 ## Check locally
 
-From the repository root, run the relevant checks. The filter tests require `rustc`.
+See [Quick checks](CODE_STANDARDS.en.md) for prerequisites, scope and troubleshooting. Run from the root.
 
 ```sh
-python3 -B tests/test_docs.py
-python3 -B git-identity/tests/test_identity.py
-python3 -B codex-suggest/tests/test_hosts.py
-for file in codex-suggest/build.sh codex-suggest/bin/*; do bash -n "$file"; done
-tmp=$(mktemp -d)
-rustc --test codex-suggest/tests/suggestion.rs -o "$tmp/filter-tests"
-"$tmp/filter-tests"
-git diff --check
+./scripts/check --setup
+./scripts/check
 ```
 
 These checks skip the macOS build. For changes to the patch or terminal behavior, follow the [Mac guide](codex-suggest/GUIDE.en.md) and report which tests you ran.
@@ -35,7 +29,7 @@ Review `git diff --cached`, `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTE
 
 ## Code standards
 
-Keep source, tests and usage notes with each tool. Register new tools in [test selection](scripts/checks.py), [CI](.github/workflows/checks.yml) and [CODEOWNERS](.github/CODEOWNERS). Update both languages for behavior changes. Document inputs, outputs, failures and side effects for public interfaces.
+Keep source, tests and usage notes with each tool. Register new tools in [test selection](scripts/checks.py), [runner](scripts/runner.py) and [CODEOWNERS](.github/CODEOWNERS). Update both languages for behavior changes. Document inputs, outputs, failures and side effects for public interfaces.
 
 | Scope | Rules |
 | --- | --- |
@@ -43,14 +37,6 @@ Keep source, tests and usage notes with each tool. Register new tools in [test s
 | Rust | rustfmt, Edition 2024. Handle errors and cancellation. Check session ownership before applying async results. Format patch modules individually. |
 | Bash | shfmt 3.10.0, four spaces, ShellCheck 0.10.0. Quote paths, preserve error status and provide recovery before writing configuration. |
 | JavaScript | Node.js 22+, two spaces. Commit the lockfile and run syntax checks and offline tests. |
-
-With these tools installed, run the following from the root. Use `--fix` for formatting and inspect the diff before committing.
-
-```sh
-python3 -B scripts/checks.py
-python3 -B tests/test_checks.py
-gitleaks git --redact --no-banner .
-```
 
 ## Branches and PR titles
 
