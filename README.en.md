@@ -34,6 +34,11 @@ Commit with the right email when you switch projects. Git picks the profile from
 
 Preview a follow-up in Codex CLI. Press Tab to edit it, Enter to send, or Esc to dismiss.
 
+- **14 of 51** suggestions accepted as editable drafts.
+- **+4.72%** tokens over main usage across four sessions.
+
+[See measured usage and scope](codex-suggest/GUIDE.en.md#stats)
+
 [Build](codex-suggest/GUIDE.en.md#setup) · [Agent prompt](codex-suggest/GUIDE.en.md#agent)
 
 </td>

@@ -34,6 +34,11 @@
 
 在 Codex 终端预览下一条消息。按 Tab 接受并编辑，按 Enter 发送，按 Esc 放弃。
 
+- 展示 51 条建议，**14 次直接采纳为草稿**。
+- 4 个会话实测，建议使 token 用量**增加 4.72%**。
+
+[查看实测用量与统计范围](codex-suggest/GUIDE.md#stats)
+
 [构建指南](codex-suggest/GUIDE.md#setup) · [AI 提示词](codex-suggest/GUIDE.md#agent)
 
 </td>
