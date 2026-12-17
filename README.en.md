@@ -6,7 +6,7 @@
 
 Developer tools you can run yourself or set up with a coding agent.
 
-<sub>Click a tool name or GIF for the full demo and setup guide.</sub>
+<sub>Click a tool name or animation for the full demo and setup guide.</sub>
 
 </div>
 
@@ -81,7 +81,7 @@ A tool exited with code 0 but returned HTTP 401. Trace failures and slow calls a
 </td>
 <td width="58%" valign="middle">
 
-[![Agent Scope](assets/agent-scope-preview.en.gif)](agent-scope/README.en.md)
+[![Agent Scope](assets/agent-scope-preview.webp)](agent-scope/README.en.md)
 
 </td>
 </tr>

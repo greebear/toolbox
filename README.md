@@ -81,7 +81,7 @@
 </td>
 <td width="58%" valign="middle">
 
-[![Agent Scope](assets/agent-scope-preview.gif)](agent-scope/README.md)
+[![Agent Scope](assets/agent-scope-preview.webp)](agent-scope/README.md)
 
 </td>
 </tr>
