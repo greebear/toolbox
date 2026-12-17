@@ -151,3 +151,27 @@ python3 -B tests/test_terminal.py
 ```
 
 本目录保留上游 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。补丁修改了 Codex 的 TUI 事件处理、草稿显示与按键行为。仓库仅提供补丁、辅助代码和测试，不分发编译产物。
+
+<a name="windows"></a>
+
+## Windows 桌面助手（实验性）
+
+独立的 Python 进程在 Windows 桌面输入框上方显示浮动建议，保留 Mac CLI 和桌面安装。适配 x64 Windows、64 位 Python 3.13 和 0.177.4 桌面后台。依赖本地 state_5.sqlite 索引、JSONL 事件、配套后台程序和 UI 自动化控件名称。升级后识别可能失效。
+
+**隐私和费用。** 带下方参数启动即允许每个符合条件的回合额外请求一次模型。独立的临时只读 Codex CLI 请求忽略用户配置，使用默认模型和登录，提供商可能与当前聊天不同。发送范围为末条用户消息前 1200 字和末条回复后 2400 字。凭据检测无法覆盖所有敏感信息，处理敏感会话前请停止助手。隔离测试不请求模型。
+
+在仓库根目录用 PowerShell 运行前四行安装和测试。接受上述模型用量后再运行最后一行。
+
+```powershell
+cd codex-suggest/windows
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -B test_suggest.py
+.\.venv\Scripts\python.exe -B suggest.py --enable-prediction
+```
+
+启动后，在新回复完成的 15 分钟内聚焦空输入框。标题需唯一匹配本地会话。未显示时查看 status.txt。在同一对话中阅读、复制或翻页时，只要空输入框仍可见，建议和预测结果提示都会保留。先点回输入框再使用快捷键。status.txt 仅保留最近 20 条状态变化，不记录对话内容。切换窗口后回到同一轮空输入框，可恢复尚未处理的建议。仅在建议显示期间启用键盘钩子。Tab 或右箭头写入草稿，Esc 放弃，Enter 由用户操作。可用虚构对话检查草稿是否可编辑。自动测试模拟按键并检查 Unicode 事件，不向真实窗口输入。
+
+停止时在同目录另开 PowerShell 运行 `.\.venv\Scripts\python.exe stop.py`。如有请求正在进行，最多等待约 35 秒。退出后可清理专用虚拟环境、status.txt 和 stop.flag。未设置开机启动。
+
+**AI 提示词** — 请审查 Windows 助手代码，在专用虚拟环境运行隔离测试，说明成本和隐私影响。等我授权后再启用模型请求，保留 Mac 构建和全局设置。

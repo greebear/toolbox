@@ -8,6 +8,8 @@
 
 [构建指南](GUIDE.md#setup) · [使用与卸载](GUIDE.md#usage) · [Token 用量](GUIDE.md#stats) · [测试说明](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)
 
+[Windows 桌面助手（实验性）](GUIDE.md#windows)
+
 </div>
 
 **54 条建议中，15 条被采纳为草稿。相对主会话，token 用量增加 10.84%。** 2026 年 12 月 15 日本机实测，5 个会话的 68 次建议请求均有用量记录。

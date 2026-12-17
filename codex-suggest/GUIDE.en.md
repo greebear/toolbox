@@ -150,3 +150,27 @@ Do not call a real model, upload logs or bypass checks. Identify the failing ste
 ```
 
 This directory retains the upstream [LICENSE](LICENSE) and [NOTICE](NOTICE). The patch modifies TUI events, draft rendering and key handling. This repository distributes source changes, helpers and tests only.
+
+<a name="windows"></a>
+
+## Windows desktop companion (experimental)
+
+This optional Python process displays a floating suggestion above the Windows desktop composer. It leaves the Mac CLI and the desktop installation unchanged. It targets x64 Windows, Python 3.13 x64 and the 0.177.4 desktop backend. It depends on the local state_5.sqlite index, JSONL events, the bundled backend and UI Automation control names. Updates may break detection.
+
+**Privacy and cost.** Starting with the flag below allows an extra model request per eligible turn. A separate, read-only, ephemeral Codex CLI invocation ignores user configuration and uses the default model and sign-in. Its provider may differ from your chat. It receives up to the first 1,200 characters of your last message and the last 2,400 characters of the reply. Credential detection is incomplete. Stop before working with sensitive chats. No prediction is sent by the isolated test.
+
+From the repository root in PowerShell, run the first four commands for setup and testing. Run the last command only if you accept the model usage above.
+
+```powershell
+cd codex-suggest/windows
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -B test_suggest.py
+.\.venv\Scripts\python.exe -B suggest.py --enable-prediction
+```
+
+After a new reply, focus the empty composer within 15 minutes. The title must match one local chat. Check status.txt if no suggestion appears. Suggestions and result notices stay visible while you read or copy text in the same chat, provided the empty composer remains visible. Refocus the composer to use shortcuts. The last 20 status changes are kept in status.txt without chat contents. Returning to the same turn restores a pending suggestion. A temporary keyboard hook is active only while the suggestion is visible. Tab or Right inserts a draft, Esc dismisses it, and Enter remains under your control. Test with a fictional chat and check that the draft stays editable. The automated test simulates the keys and verifies the Unicode events without typing into a real window.
+
+To stop, run `.\.venv\Scripts\python.exe stop.py` in another PowerShell window in the same directory. Allow up to 35 seconds for an active request. After exit, remove the dedicated virtual environment, status.txt and stop.flag if no longer needed. There are no startup entries.
+
+**Agent prompt** — Review the Windows companion and run the isolated tests in its own virtual environment. Explain costs and privacy. Wait for my approval before enabling model requests. Leave the Mac build and global settings untouched.

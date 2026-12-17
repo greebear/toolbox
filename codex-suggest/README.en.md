@@ -8,6 +8,8 @@ Turn the latest Codex reply into an editable follow-up without typing from scrat
 
 [Build](GUIDE.en.md#setup) · [Usage and removal](GUIDE.en.md#usage) · [Token usage](GUIDE.en.md#stats) · [Tests](GUIDE.en.md#verify) · [Agent prompt](GUIDE.en.md#agent)
 
+[Experimental Windows desktop companion](GUIDE.en.md#windows)
+
 </div>
 
 **15 drafts accepted from 54 suggestions · 10.84% more tokens than main usage.** A local snapshot on Dec 15, 2026 covered all 68 requests across five sessions. Accepting a draft leaves you in control of what gets sent.
