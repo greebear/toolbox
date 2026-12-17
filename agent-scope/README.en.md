@@ -2,19 +2,16 @@
 
 [Toolbox](../README.en.md) · [简体中文](README.md) · **English**
 
-A command can exit cleanly and still fail to retrieve an order. Trace calls and reported workarounds across Codex, Claude Code and Antigravity CLI.
+Trace tool calls across Codex, Claude Code and Antigravity CLI on your machine. See what slowed down, what failed and how the agent responded.
 
-[Setup and removal](GUIDE.en.md#setup) · [AI prompt](GUIDE.en.md#agent)
+[Setup and removal](GUIDE.en.md#setup) · [AI prompt](GUIDE.en.md#agent) · [Local rules](GUIDE.en.md#diagnosis)
 
-![A zero exit code hides an HTTP 401 and a backup tool succeeds](../assets/agent-scope-preview.en.gif)
+![A zero exit code hides an HTTP 401 and a backup tool succeeds](../assets/agent-scope-preview.webp)
 
-Everyone can [configure local rules](GUIDE.en.md) for tool responses, aliases and agent feedback. Agent Scope does not sync your rules or conversations.
+**Exit code 0, but the lookup failed.** Filter by Codex and open the OrderCLI authentication error to see the HTTP 401 and the successful fallback.
 
-The Rust collector runs locally without extra model calls. Optional feedback instructions add a few prompt tokens.
-
-## Follow a failed lookup
-
-The demo uses fictional data and a Chinese interface. Click any screenshot to enlarge it.
+<details>
+<summary>Step through the demo (fictional data, Chinese UI). Click any image to enlarge.</summary>
 
 **Start with impact**　Select Codex in the distribution chart and see which tools affected the most sessions.
 
@@ -27,6 +24,10 @@ The demo uses fictional data and a Chinese interface. Click any screenshot to en
 **Check the rest of the turn**　The process exited cleanly (L1) but returned HTTP 401 (L2). The agent reported switching to BackupCLI (L3). Follow the next call to verify the fallback.
 
 [![Check the rest of the turn](../assets/agent-scope-context.webp)](../assets/agent-scope-context.webp)
+
+</details>
+
+The Rust collector runs locally, makes no additional model calls and never syncs rules or conversations. Optional feedback instructions use a few prompt tokens.
 
 ## One query, three kinds of evidence
 

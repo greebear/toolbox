@@ -37,7 +37,9 @@ class DocsTest(unittest.TestCase):
                     rows = [row for row in re.findall(r"<tr>(.*?)</tr>", text, re.S) if target in row]
                     self.assertEqual(len(rows), 1)
                     self.assertIn(f"]({tool}/GUIDE{suffix}.md#agent)", rows[0])
-                    self.assertRegex(rows[0], r"\[!\[[^]]+\]\(assets/[^)]+\.gif\)\]" + re.escape(target))
+                    self.assertRegex(
+                        rows[0], r"\[!\[[^]]+\]\(assets/[^)]+\.(?:gif|webp)\)\]" + re.escape(target)
+                    )
 
     def test_default_language(self):
         """检查默认文档使用中文，英文切换后仍指向同语言的指南。"""
@@ -100,11 +102,17 @@ class DocsTest(unittest.TestCase):
                                 self.assertGreater(data.count(b"\x21\xf9\x04"), 1, link)
 
     def test_agent_scope_tour(self):
-        """首页动图按语言展示，项目页提供三张可放大的真实界面截图。"""
+        """中英文共用无字幕的循环演示，项目页提供三张可放大的真实界面截图。"""
         for lang in LOCALES:
             catalog = (ROOT / f"README{lang}.md").read_text()
             article = (ROOT / f"agent-scope/README{lang}.md").read_text()
-            self.assertIn(f"assets/agent-scope-preview{lang}.gif", catalog)
+            demo = "assets/agent-scope-preview.webp"
+            self.assertIn(demo, catalog)
+            self.assertIn(demo, article)
+            data = (ROOT / demo).read_bytes()
+            self.assertIn(b"ANIM", data)
+            self.assertEqual(data.split(b"ANIM", 1)[1][8:10], b"\0\0")
+            self.assertGreater(data.count(b"ANMF"), 30)
             for scene in ("overview", "issues", "context"):
                 asset = f"../assets/agent-scope-{scene}.webp"
                 self.assertIn(f"]({asset})]({asset})", article)

@@ -2,19 +2,16 @@
 
 [Toolbox](../README.md) · **简体中文** · [English](README.en.md)
 
-命令正常退出，订单却没查到。Agent Scope 把 Codex、Claude Code 和 Antigravity CLI 的调用与反馈串起来，定位是哪一步出了问题。
+在本机查看 Codex、Claude Code 和 Antigravity CLI 的工具调用，找出哪一步慢、哪一步失败，以及 Agent 如何处理。
 
-[安装与撤销](GUIDE.md#setup) · [AI 提示词](GUIDE.md#agent)
+[安装与撤销](GUIDE.md#setup) · [AI 提示词](GUIDE.md#agent) · [本地规则](GUIDE.md#diagnosis)
 
-![订单工具退出码为零却返回 401，备用工具成功](../assets/agent-scope-preview.gif)
+![订单工具退出码为零却返回 401，备用工具成功](../assets/agent-scope-preview.webp)
 
-每个人都可以[配置本地规则](GUIDE.md)，自定义业务判定、工具别名和反馈关键词。Agent Scope 不同步规则或对话。
+**退出码为 0，查询却失败了。** 筛选 Codex，点开 OrderCLI 的认证异常，就能看到 HTTP 401 和随后成功的备用查询。
 
-Rust 采集器在本机运行，不额外调用模型。可选的反馈提示词会占用少量上下文。
-
-## 追踪一次失败的查询
-
-演示使用虚构数据。点击截图可查看大图。
+<details>
+<summary>逐步查看演示截图（虚构数据，点击放大）</summary>
 
 **先看影响范围**　从问题分布选中 Codex，再看哪些工具影响的会话最多。
 
@@ -27,6 +24,10 @@ Rust 采集器在本机运行，不额外调用模型。可选的反馈提示词
 **核对同一轮的调用链**　进程正常退出（L1），响应却是 HTTP 401（L2）。Agent 报告改用 BackupCLI（L3）。沿调用链确认备用查询结果。
 
 [![核对同一轮的调用链](../assets/agent-scope-context.webp)](../assets/agent-scope-context.webp)
+
+</details>
+
+Rust 采集器在本机运行，不同步规则或对话，不额外请求模型。启用反馈提示词会占用少量上下文。
 
 ## 一次查询，三层证据
 
