@@ -4,13 +4,22 @@
 
 [← Toolbox](../README.md) · **简体中文** · [English](README.en.md)
 
-在 Codex 终端预览下一条消息。按 **Tab** 或 **→** 接受草稿，编辑后按 **Enter** 发送，按 **Esc** 放弃。
+根据本轮对话预填下一条消息，省去从头输入追问的步骤。按 **Tab** 或 **→** 接受草稿，编辑后按 **Enter** 发送，按 **Esc** 放弃。
 
-[构建指南](GUIDE.md#setup) · [使用与卸载](GUIDE.md#usage) · [测试说明](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)
+[构建指南](GUIDE.md#setup) · [使用与卸载](GUIDE.md#usage) · [Token 用量](GUIDE.md#stats) · [测试说明](GUIDE.md#verify) · [AI 执行说明](GUIDE.md#agent)
 
 [Windows 桌面助手（实验性）](GUIDE.md#windows)
 
 </div>
+
+**54 条建议中，15 条被采纳为草稿。相对主会话，token 用量增加 10.84%。** 2026 年 12 月 15 日本机实测，5 个会话的 68 次建议请求均有用量记录。
+
+| 实测用量 | 仅主会话 | 主会话 + Suggest | Suggest 额外消耗 |
+|---|---:|---:|---:|
+| 总 token | 73,732,465 | 81,726,303 | **+7,993,838** |
+| 未缓存输入 token | 761,201 | 1,150,286 | **+389,085** |
+
+Suggest 占合计用量的 **9.78%**，其输入中 **95.13%** 命中缓存。每个会话从首次记录建议请求的回合开始计算。[查看统计方法，测算自己的用量](GUIDE.md#stats)
 
 ![按 Tab 接受灰色建议，再补充跨年测试条件](../assets/codex-suggest-demo.gif)
 
@@ -52,6 +61,8 @@ codex-suggest/
 │   └── rustc-link       编译时为指定目标选择链接器
 ├── tui.patch            主会话事件和输入框接入点
 ├── suggestion.rs        采样、取消、重绘和按键处理
+├── usage.rs             记录本地采样事件和 token 数
+├── stats.py             统计覆盖率、会话用量和接受率
 ├── filter.rs            候选文本过滤
 └── tests/               Rust 单元测试和 Python 终端测试
 ```

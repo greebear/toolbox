@@ -4,13 +4,22 @@
 
 [← Toolbox](../README.en.md) · [简体中文](README.md) · **English**
 
-Preview your next message in Codex CLI. Press **Tab** or **→** to edit, **Enter** to send and **Esc** to dismiss.
+Turn the latest Codex reply into an editable follow-up without typing from scratch. Press **Tab** or **→** to edit, **Enter** to send and **Esc** to dismiss.
 
-[Build](GUIDE.en.md#setup) · [Usage and removal](GUIDE.en.md#usage) · [Tests](GUIDE.en.md#verify) · [Agent prompt](GUIDE.en.md#agent)
+[Build](GUIDE.en.md#setup) · [Usage and removal](GUIDE.en.md#usage) · [Token usage](GUIDE.en.md#stats) · [Tests](GUIDE.en.md#verify) · [Agent prompt](GUIDE.en.md#agent)
 
 [Experimental Windows desktop companion](GUIDE.en.md#windows)
 
 </div>
+
+**15 drafts accepted from 54 suggestions · 10.84% more tokens than main usage.** A local snapshot on Dec 15, 2026 covered all 68 requests across five sessions. Accepting a draft leaves you in control of what gets sent.
+
+| Measured usage | Main only | Main + Suggest | Added by Suggest |
+|---|---:|---:|---:|
+| Total tokens | 73,732,465 | 81,726,303 | **+7,993,838** |
+| Uncached input tokens | 761,201 | 1,150,286 | **+389,085** |
+
+Suggest accounted for **9.78%** of combined tokens. **95.13%** of its input came from cache. Each session starts with the turn that triggered its first recorded suggestion request. [Check your own usage](GUIDE.en.md#stats)
 
 ![A grey suggestion and the draft after Tab and editing](../assets/codex-suggest-demo.en.gif)
 
@@ -52,6 +61,8 @@ codex-suggest/
 │   └── rustc-link       Select the linker for specific targets
 ├── tui.patch            Main-thread and composer integration
 ├── suggestion.rs        Sampling, cancellation, redraw and keys
+├── usage.rs             Local sampling events and token counts
+├── stats.py             Coverage, session totals and acceptance rate
 ├── filter.rs            Candidate text validation
 └── tests/               Rust unit tests and Python terminal tests
 ```

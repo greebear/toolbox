@@ -1,4 +1,5 @@
 """用临时 HOME 和真实 Git 验证作者选择，不联网或改动本机配置。"""
+
 import os
 import subprocess
 import shutil
@@ -39,9 +40,14 @@ class IdentityTest(unittest.TestCase):
         self.tool("--apply")
         self.assertEqual(self.call("git", "config", "color.ui").strip(), "auto")
         self.call("git", "var", "GIT_AUTHOR_IDENT", ok=False)
-        for url in ("gitlab@git.example.org:a/b/c", "https://git.example.org/a/b",
-                    "ssh://git@git.example.org:2222/a/b", "git@github.com:a/b",
-                    "https://github.com/a/b", "ssh://git@github.com/a/b"):
+        for url in (
+            "gitlab@git.example.org:a/b/c",
+            "https://git.example.org/a/b",
+            "ssh://git@git.example.org:2222/a/b",
+            "git@github.com:a/b",
+            "https://github.com/a/b",
+            "ssh://git@github.com/a/b",
+        ):
             self.call("git", "config", "remote.origin.url", url)
             expected = "Public User <p@example.org>" if "github" in url else "Work User <w@example.org>"
             for field in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"):
@@ -86,8 +92,14 @@ exec {real} "$@"
 """)
         wrapper.chmod(0o700)
         env = dict(HOME=str(self.root), PATH=f"{self.root}:{os.environ['PATH']}", GIT_CONFIG_NOSYSTEM="1")
-        proc = subprocess.run([sys.executable, SCRIPT, "--apply"], input=ANSWERS, text=True,
-                              capture_output=True, env=env, cwd=self.root)
+        proc = subprocess.run(
+            [sys.executable, SCRIPT, "--apply"],
+            input=ANSWERS,
+            text=True,
+            capture_output=True,
+            env=env,
+            cwd=self.root,
+        )
         self.assertNotEqual(proc.returncode, 0)
         self.assertNotIn("w@example.org", proc.stderr)
         self.assertEqual(self.config.read_bytes(), ORIGINAL)

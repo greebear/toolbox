@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    steps:
+      - name: Check main is still current
+        id: branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          fi
+      - id: publish
+        if: steps.branch.outputs.current == 'true'
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        with:
+          target-branch: main
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      - name: Run isolated checks on the generated release
+        if: steps.publish.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          run_url=$(gh workflow run checks.yml --ref release-please--branches--main)
+          run_id=${run_url##*/}
+          [[ "$run_id" =~ ^[0-9]+$ ]]
+          # 新运行的 jobs 接口可能短暂返回 404，直接等该次运行的终态。
+          echo "$run_url"
+          for attempt in {1..90}; do
+            sleep 8
+            result=$(gh api "repos/$GH_REPO/actions/runs/$run_id" --jq '.conclusion // "waiting"') || continue
+            if [[ "$result" != waiting ]]; then break; fi
+          done
+          [[ "$result" == success ]]
+          gh workflow run maintainers.yml --ref main

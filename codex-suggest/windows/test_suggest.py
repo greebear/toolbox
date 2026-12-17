@@ -171,9 +171,7 @@ with tempfile.TemporaryDirectory() as tmp, patch.object(s, "BASE", Path(tmp)):
             db.commit()
             result = resolve("example")
             if valid:
-                assert result is not None and result.samefile(f), (
-                    "valid session rejected"
-                )
+                assert result is not None and result.samefile(f), "valid session rejected"
             else:
                 assert result is None, "invalid session accepted"
         db.execute("insert into threads values('b',?,0,'vscode','example')", (str(f),))

@@ -2,7 +2,7 @@
 
 # ![Toolbox](assets/toolbox.svg) Toolbox
 
-[简体中文](README.md) · **English** · [Contributing](CONTRIBUTING.en.md) · [Issues](https://github.com/greebear/toolbox/issues/new/choose) · [![Checks](https://github.com/greebear/toolbox/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/greebear/toolbox/actions/workflows/checks.yml)
+[简体中文](README.md) · **English** · [Contributing](CONTRIBUTING.en.md) · [Quick checks](CODE_STANDARDS.en.md) · [Issues](https://github.com/greebear/toolbox/issues/new/choose) · [![Checks](https://github.com/greebear/toolbox/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/greebear/toolbox/actions/workflows/checks.yml)
 
 Developer tools you can run yourself or set up with a coding agent.
 
@@ -34,12 +34,38 @@ Commit with the right email when you switch projects. Git picks the profile from
 
 Preview a follow-up in Codex CLI. Press Tab to edit it, Enter to send, or Esc to dismiss.
 
+- **15 of 54** suggestions accepted as editable drafts.
+- **+10.84%** tokens over main usage across five sessions.
+
+[See measured usage and scope](codex-suggest/GUIDE.en.md#stats)
+
 [Build](codex-suggest/GUIDE.en.md#setup) · [Agent prompt](codex-suggest/GUIDE.en.md#agent)
 
 </td>
 <td width="58%" valign="middle">
 
 [![A grey suggestion and the draft after Tab and editing](assets/codex-suggest-preview.en.gif)](codex-suggest/README.en.md)
+
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### [Terminal Demo](terminal-demo/README.en.md)
+
+Turn YAML into a terminal GIF for your README. **Offline rendering · 0 tokens.**
+
+- Renderer peak memory · 696 → 248 MiB **(−64%)**
+- Delta-encoded GIF · 494 → 147 KiB **(−70.3%)**
+
+[Renderer and encoding benchmarks](terminal-demo/README.en.md#size)
+
+[Quick start](terminal-demo/GUIDE.en.md#setup) · [Agent prompt](terminal-demo/GUIDE.en.md#agent)
+
+</td>
+<td width="58%" valign="middle">
+
+[![Typing npm test, pressing Enter and zooming in on the result](assets/terminal-demo-preview.gif)](terminal-demo/README.en.md)
 
 </td>
 </tr>

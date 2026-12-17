@@ -4,31 +4,61 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  checks:
-    name: Docs and isolated tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  naming:
+    name: PR naming
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release-please--branches--main')
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check English and Chinese guides
-        run: python3 -B tests/test_docs.py
-      - name: Verify Git identity selection and recovery
-        run: python3 -B git-identity/tests/test_identity.py
-      - name: Check Codex Suggest scripts and archive validation
+      - if: github.event_name == 'pull_request'
+        run: python3 -B scripts/pr_naming.py
+      - if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          for file in codex-suggest/build.sh codex-suggest/bin/*; do bash -n "$file"; done
-          python3 -B codex-suggest/tests/test_hosts.py
-      - name: Test the suggestion filter
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&head=$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME" \
+            | jq -e --arg sha "$GITHUB_SHA" 'select(length == 1 and .[0].head.sha == $sha) | {pull_request: .[0]}' > "$RUNNER_TEMP/pr.json"
+          GITHUB_EVENT_PATH="$RUNNER_TEMP/pr.json" python3 -B scripts/pr_naming.py
+
+  checks:
+    name: Docs and isolated tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install pinned checks
+        run: ./scripts/check --setup
+      - name: Run shared checks
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || '' }}
         run: |
-          rustc --test codex-suggest/tests/suggestion.rs -o "$RUNNER_TEMP/filter-tests"
-          "$RUNNER_TEMP/filter-tests"
+          if [[ -n "$BASE" ]]; then
+            ./scripts/check --base "$BASE"
+          else
+            ./scripts/check --all
+          fi
 
   windows-suggest:
     name: Windows desktop helper (offline)
@@ -43,3 +73,15 @@ jobs:
           persist-credentials: false
       - run: py -3.13 -m pip install -r requirements.txt
       - run: py -3.13 -B test_suggest.py
+
+  release:
+    needs: checks
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/release.yml
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      issues: write

@@ -81,7 +81,7 @@
      effort_observed: bool,
      luna_reserve_active: bool,
      attachments: AttachmentState,
-+    suggestion: Option<tokio::sync::watch::Receiver<Option<String>>>,
++    suggestion: Option<tokio::sync::watch::Receiver<Option<suggestion::Draft>>>,
 +    suggestion_turn: Option<String>,
      placeholder_text: String,
      blocks_direct_input: bool,
@@ -110,7 +110,7 @@
          if !options.unfocused && (!self.draft.input_enabled || textarea_is_empty) {
              let text = if self.draft.input_enabled {
 -                self.placeholder_text.as_str().to_string()
-+                self.visible_suggestion().unwrap_or_else(|| self.placeholder_text.clone())
++                self.visible_suggestion().map(|(text, _)| text).unwrap_or_else(|| self.placeholder_text.clone())
              } else {
                  self.draft
                      .input_disabled_placeholder

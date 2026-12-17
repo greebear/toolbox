@@ -1,0 +1,80 @@
+name: Terminal Demo
+
+on:
+  pull_request:
+    paths:
+      - terminal-demo/**
+      - .github/workflows/terminal-demo.yml
+      - .github/workflows/maintainers.yml
+      - .github/scripts/**
+      - tests/test_updates.py
+      - .github/dependabot.yml
+  push:
+    branches: [main]
+    paths:
+      - terminal-demo/**
+      - .github/workflows/terminal-demo.yml
+      - .github/workflows/maintainers.yml
+      - .github/scripts/**
+      - tests/test_updates.py
+      - .github/dependabot.yml
+  schedule:
+    - cron: "27 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          check-latest: true
+          package-manager-cache: false
+      - name: Verify update rules and render examples
+        run: ./scripts/check --demo
+
+  compare:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: base
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Compare pixels, timing and peak memory on the same runner
+        run: |
+          if ! command -v magick && ! command -v convert; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
+          for dir in base candidate; do
+            (cd "$dir/terminal-demo" && npm ci --ignore-scripts --no-audit --no-fund)
+          done
+          python3 -B base/.github/scripts/compare_demo.py base/terminal-demo candidate/terminal-demo

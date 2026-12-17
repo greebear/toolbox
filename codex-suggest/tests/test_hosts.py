@@ -1,4 +1,5 @@
 """离线模拟下载缓存，验证构建依赖的校验失败行为。"""
+
 import subprocess
 import tempfile
 import unittest

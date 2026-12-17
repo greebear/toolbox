@@ -13,6 +13,8 @@ if [[ $(uname -s) != Darwin || $(uname -m) != arm64 ]]; then
 fi
 mkdir -p .build/bin
 python3 -B tests/test_hosts.py
+python3 -B tests/test_stats.py
+python3 -B tests/test_shares.py
 bin/fetch-hosts .build/deps
 rustc --test tests/suggestion.rs -o .build/check
 .build/check
@@ -50,14 +52,15 @@ for file in "${files[@]}"; do
     if [[ ! -f "$file.orig" ]]; then cp "$file" "$file.orig"; fi
     cp "$file.orig" "$file"
 done
-patch -p1 -F0 < "$root/tui.patch"
+patch -p1 -F0 <"$root/tui.patch"
 dir=tui/src/bottom_pane/chat_composer
 mkdir -p "$dir/suggestion"
 cp "$root/suggestion.rs" "$dir/"
-cp "$root/filter.rs" "$dir/suggestion/"
+cp "$root/filter.rs" "$root/usage.rs" "$dir/suggestion/"
 cp "$root/tests/composer.rs" "$dir/suggestion/tests.rs"
 export RUSTC_WRAPPER="$root/bin/rustc-link"
-export CODEX_SUGGEST_LLD="$(rustc --print sysroot)/lib/rustlib/aarch64-apple-darwin/bin/gcc-ld/ld64.lld"
+CODEX_SUGGEST_LLD="$(rustc --print sysroot)/lib/rustlib/aarch64-apple-darwin/bin/gcc-ld/ld64.lld"
+export CODEX_SUGGEST_LLD
 # 关闭跨 crate 链接时优化，保留 Release 优化和官方更新检查。
 if [[ ${1:-} == --prepare-only ]]; then
     echo "补丁与依赖准备完成，尚未编译。"
@@ -69,6 +72,7 @@ cd "$root"
 stage=$(mktemp -d "$root/.build/candidate.XXXXXX")
 mkdir -p "$stage/bin" "$stage/.build/bin"
 cp bin/codex-suggest "$stage/bin/"
+cp stats.py "$stage/"
 for host in codex-code-mode-host codex-exec-server; do
     cp ".build/deps/$host" "$stage/.build/bin/"
 done

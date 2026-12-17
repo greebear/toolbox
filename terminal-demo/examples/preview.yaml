@@ -1,0 +1,10 @@
+title: demo.yaml  →  demo.gif
+steps:
+  - type: npm test
+    ms: 800
+  - key: Enter
+  - output: "PASS  12 tests"
+    ms: 350
+  - focus: last
+    zoom: 1.75
+    ms: 2500

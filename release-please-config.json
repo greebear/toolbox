@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "1430863cca2dc0f90c0f08dfe233f9d52c9c5eaf",
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "include-component-in-tag": false,
+      "initial-version": "0.1.0",
+      "changelog-sections": [
+        {"type": "feat", "section": "新功能 / Features"},
+        {"type": "fix", "section": "修复 / Fixes"},
+        {"type": "perf", "section": "性能 / Performance"},
+        {"type": "revert", "section": "回退 / Reverts"},
+        {"type": "docs", "section": "文档 / Documentation"}
+      ]
+    }
+  }
+}

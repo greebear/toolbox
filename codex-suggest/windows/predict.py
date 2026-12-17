@@ -32,9 +32,7 @@ def clean(raw):
 
 def resolve(name):
     with closing(
-        sqlite3.connect(
-            (HOME / "state_5.sqlite").as_uri() + "?mode=ro", uri=True, timeout=0.2
-        )
+        sqlite3.connect((HOME / "state_5.sqlite").as_uri() + "?mode=ro", uri=True, timeout=0.2)
     ) as db:
         rows = db.execute(
             "select id,rollout_path from threads where archived=0 and source='vscode' and name=? limit 2",
@@ -90,10 +88,7 @@ def last_event(path):
                     )
                 ):
                     continue
-                if (
-                    b'"item_completed"' in line[:160]
-                    and b'"UserMessage"' not in line[:550]
-                ):
+                if b'"item_completed"' in line[:160] and b'"UserMessage"' not in line[:550]:
                     continue
                 try:
                     p = json.loads(line)["payload"]

@@ -2,7 +2,7 @@
 
 # ![Toolbox](assets/toolbox.svg) Toolbox
 
-**简体中文** · [English](README.en.md) · [贡献指南](CONTRIBUTING.md) · [问题反馈](https://github.com/greebear/toolbox/issues/new/choose) · [![Checks](https://github.com/greebear/toolbox/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/greebear/toolbox/actions/workflows/checks.yml)
+**简体中文** · [English](README.en.md) · [贡献指南](CONTRIBUTING.md) · [开发速查](CODE_STANDARDS.md) · [问题反馈](https://github.com/greebear/toolbox/issues/new/choose) · [![Checks](https://github.com/greebear/toolbox/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/greebear/toolbox/actions/workflows/checks.yml)
 
 开发工具集，附源码、操作指南和可直接交给 AI 的配置步骤。
 
@@ -34,12 +34,38 @@
 
 在 Codex 终端预览下一条消息。按 Tab 接受并编辑，按 Enter 发送，按 Esc 放弃。
 
+- 展示 54 条建议，**15 次直接采纳为草稿**。
+- 5 个会话实测，建议使 token 用量**增加 10.84%**。
+
+[查看实测用量与统计范围](codex-suggest/GUIDE.md#stats)
+
 [构建指南](codex-suggest/GUIDE.md#setup) · [AI 提示词](codex-suggest/GUIDE.md#agent)
 
 </td>
 <td width="58%" valign="middle">
 
 [![按 Tab 接受灰色建议，再补充跨年测试条件](assets/codex-suggest-preview.gif)](codex-suggest/README.md)
+
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### [Terminal Demo](terminal-demo/README.md)
+
+用 YAML 生成适合 README 的终端演示 GIF。**离线渲染，0 Token。**
+
+- 渲染优化后，峰值内存 **降低 64%**（696 → 248 MiB）。
+- 启用差分编码，示例 GIF **缩小 70.3%**（494 → 147 KiB）。
+
+[查看渲染与编码两组对照测试](terminal-demo/README.md#size)
+
+[快速开始](terminal-demo/GUIDE.md#setup) · [AI 提示词](terminal-demo/GUIDE.md#agent)
+
+</td>
+<td width="58%" valign="middle">
+
+[![输入 npm test，回车后放大测试结果](assets/terminal-demo-preview.gif)](terminal-demo/README.md)
 
 </td>
 </tr>

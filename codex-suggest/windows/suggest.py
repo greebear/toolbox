@@ -22,9 +22,7 @@ def desktop(pid):
         return False
     try:
         b = c.create_unicode_buffer(2048)
-        return K.QueryFullProcessImageNameW(
-            c.c_void_p(h), 0, b, c.byref(wt.DWORD(len(b)))
-        ) and re.search(
+        return K.QueryFullProcessImageNameW(c.c_void_p(h), 0, b, c.byref(wt.DWORD(len(b)))) and re.search(
             r"\\OpenAI\.Codex_[^\\]+\\app\\(?:ChatGPT|Codex)\.exe$", b.value, re.I
         )
     finally:
@@ -64,9 +62,7 @@ def focus():
 
 def log(state):
     path = BASE / "status.txt"
-    previous = (
-        path.read_text(encoding="utf8").splitlines()[-19:] if path.exists() else []
-    )
+    previous = path.read_text(encoding="utf8").splitlines()[-19:] if path.exists() else []
     line = time.strftime("%F %T ") + state
     if not previous or previous[-1][20:] != state:
         path.write_text("\n".join(previous + [line]) + "\n", encoding="utf8")
@@ -105,9 +101,7 @@ def popup(rect, s, prefix="  Tab / →  ·  Esc 取消    "):
     )
     if not hwnd:
         raise OSError()
-    font = G.CreateFontW(
-        -20, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, "Microsoft YaHei UI"
-    )
+    font = G.CreateFontW(-20, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, "Microsoft YaHei UI")
     U.SendMessageW(hwnd, 0x30, font, 1)
     U.ShowWindow(hwnd, 4)
     return hwnd, font
@@ -130,9 +124,7 @@ def insert(s):
     events = (Input * len(data))()
     for i in range(0, len(data), 2):
         for j in (0, 1):
-            events[i + j] = Input(
-                1, 0, int.from_bytes(data[i : i + 2], "little"), 4 + 2 * j
-            )
+            events[i + j] = Input(1, 0, int.from_bytes(data[i : i + 2], "little"), 4 + 2 * j)
     if U.SendInput(len(events), events, c.sizeof(Input)) != len(events):
         raise OSError()
 
@@ -152,13 +144,7 @@ def show(ctx, path, stamp, s, turn=None, status=False):
 
     @c.WINFUNCTYPE(c.c_ssize_t, c.c_int, c.c_size_t, c.POINTER(wt.DWORD))
     def key(code, msg, info):
-        if (
-            code == 0
-            and msg in (256, 260)
-            and not action
-            and active
-            and U.GetForegroundWindow() == w
-        ):
+        if code == 0 and msg in (256, 260) and not action and active and U.GetForegroundWindow() == w:
             vk = info[0]
             if (vk == 27 or (not status and vk in (9, 39))) and not any(
                 U.GetAsyncKeyState(k) & 32768 for k in (16, 17, 18, 91, 92)
@@ -280,12 +266,7 @@ def run():
                 log("watching")
                 continue
             _, turn, ts, q, a = event
-            if (
-                not turn
-                or (turn not in cache and ts < max(born - 1, time.time() - 900))
-                or not q
-                or not a
-            ):
+            if not turn or (turn not in cache and ts < max(born - 1, time.time() - 900)) or not q or not a:
                 continue
             if turn not in cache:
                 if len(cache) >= 128:
@@ -304,12 +285,7 @@ def run():
             now = focus()
             if not now and reading_rect(ctx):
                 now = ctx
-            if (
-                not now
-                or now[:2] != ctx[:2]
-                or resolve(now[1]) != path
-                or stop.exists()
-            ):
+            if not now or now[:2] != ctx[:2] or resolve(now[1]) != path or stop.exists():
                 last = None
                 continue
             stamp = path.stat().st_size

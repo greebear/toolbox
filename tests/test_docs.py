@@ -1,4 +1,5 @@
 """离线检查各语言教程的导航、示例和文件引用。"""
+
 import re
 import unittest
 from xml.etree import ElementTree
@@ -7,7 +8,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ("", ".en")
 TOOLS = sorted(path.parent.name for path in ROOT.glob("*/GUIDE.md") if not path.parent.name.startswith("."))
-GUIDES = ["README", "CONTRIBUTING"] + [f"{tool}/{name}" for tool in TOOLS for name in ("README", "GUIDE")]
+GUIDES = ["README", "CONTRIBUTING", "LESSONS", "CODE_STANDARDS"] + [
+    f"{tool}/{name}" for tool in TOOLS for name in ("README", "GUIDE")
+]
 
 
 def versions(guide):
