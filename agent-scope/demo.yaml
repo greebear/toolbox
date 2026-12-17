@@ -1,0 +1,17 @@
+title: Agent Scope  /  enhanced
+steps:
+  - type: agent-scope sessions
+    ms: 1600
+  - key: Enter
+  - output: "OrderCLI   L1   exit 0          1067 ms"
+  - output: "           L2   HTTP 401        auth failed"
+  - focus: last
+    ms: 1300
+  - output: "BackupCLI  L1   exit 0           820 ms"
+  - output: "           L2   verified"
+  - output: "OrderCLI   L3   fallback reported"
+  - focus: last
+    ms: 1300
+  - output: "2 calls    1 issue    0 extra model requests"
+  - focus: last
+    ms: 1900

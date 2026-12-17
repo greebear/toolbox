@@ -10,6 +10,16 @@ import runner  # noqa: E402
 
 
 class RunnerTest(unittest.TestCase):
+    @patch("runner.quality.download")
+    @patch("runner.quality.subprocess.run")
+    def test_missing_clippy(self, run, _download):
+        """已有 rustfmt 但缺少 Clippy 时，模拟安装并核对组件列表。"""
+        run.side_effect = lambda args, **kw: runner.subprocess.CompletedProcess(
+            args, int("cargo-clippy" in args)
+        )
+        runner.quality.setup()
+        self.assertIn("rustfmt,clippy", run.call_args.args[0])
+
     @patch("runner.git_files")
     def test_changes(self, paths):
         """基线差异包含已提交、暂存和未暂存变更，另加未跟踪文件。"""
@@ -28,8 +38,9 @@ class RunnerTest(unittest.TestCase):
     @patch("runner.codex")
     @patch("runner.demo")
     @patch("runner.python")
-    def test_scopes(self, python, demo, codex):
-        """文档不跑工具，单工具不会触发其他套件，全量包含三项。"""
+    @patch("runner.scope")
+    def test_scopes(self, scope, python, demo, codex):
+        """文档不跑工具，单工具不会触发其他套件，全量包含四项。"""
         runner.suites(set())
         python.assert_not_called()
         runner.suites({"codex-suggest"})
@@ -37,6 +48,7 @@ class RunnerTest(unittest.TestCase):
         codex.assert_called_once()
         runner.suites(set(runner.TOOLS))
         python.assert_called_with("git-identity/tests/test_identity.py")
+        scope.assert_called_once()
         demo.assert_called_once()
         self.assertEqual(codex.call_count, 2)
 
