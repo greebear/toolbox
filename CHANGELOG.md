@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/greebear/toolbox/compare/v0.4.1...v0.4.2) (2026-12-17)
+
+
+### 文档 / Documentation
+
+* **agent-scope:** 精简首页功能说明并为演示添加灰色细边 ([#25](https://github.com/greebear/toolbox/issues/25)) ([4d9733b](https://github.com/greebear/toolbox/commit/4d9733bef508dc94e80c6effc3369d723fb2b071))
+
 ## [0.4.1](https://github.com/greebear/toolbox/compare/v0.4.0...v0.4.1) (2026-12-17)
 
 
