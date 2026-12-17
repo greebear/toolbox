@@ -6,7 +6,7 @@
 
 开发工具集，附源码、操作指南和可直接交给 AI 的配置步骤。
 
-<sub>点击工具名或动图，查看完整终端演示。</sub>
+<sub>点击工具名或动图，查看完整演示和配置指南。</sub>
 
 </div>
 
@@ -66,6 +66,22 @@
 <td width="58%" valign="middle">
 
 [![输入 npm test，回车后放大测试结果](assets/terminal-demo-preview.gif)](terminal-demo/README.md)
+
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### [Agent Scope](agent-scope/README.md)
+
+退出码为 0，为什么查询仍然失败？在本机追踪 Codex、Claude Code 和 Antigravity CLI 的工具报错与慢调用，无需额外请求模型。
+
+[配置指南](agent-scope/GUIDE.md#setup) · [AI 提示词](agent-scope/GUIDE.md#agent)
+
+</td>
+<td width="58%" valign="middle">
+
+[![Agent Scope](assets/agent-scope-preview.gif)](agent-scope/README.md)
 
 </td>
 </tr>

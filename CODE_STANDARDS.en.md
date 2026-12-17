@@ -8,12 +8,12 @@ Run from the repository root. Use `./scripts/check` during development. GitHub [
 | --- | --- |
 | `./scripts/check --setup` | Install or update pinned quality tools |
 | `./scripts/check` | Check repository quality and bilingual docs, then test affected tools |
-| `./scripts/check --all` | Run the baseline suites for all three tools, including two temporary GIF renders |
+| `./scripts/check --all` | Run the baseline suites for all four tools, including two temporary GIF renders |
 | `./scripts/check --fix` | Reformat Python, Rust and Bash across the repository and run static checks. Inspect the edits and rerun checks |
 
 ## First run
 
-Supported on macOS and Linux, x64 and ARM64. Install Git, Bash, Python 3.9+ with venv and pip, curl, tar, rustup, Node.js 22+ and npm. The main CI job uses Node.js 24.
+Supported on macOS and Linux, x64 and ARM64. Install Git, Bash, Python 3.9+ with venv and pip, curl, tar, rustup, a C compiler, Node.js 22+ and npm. The main CI job uses Node.js 24.
 
 ```sh
 ./scripts/check --setup

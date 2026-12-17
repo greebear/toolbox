@@ -99,6 +99,16 @@ class DocsTest(unittest.TestCase):
                                 self.assertIn(b"NETSCAPE2.0\x03\x01\x00\x00", data, link)
                                 self.assertGreater(data.count(b"\x21\xf9\x04"), 1, link)
 
+    def test_agent_scope_tour(self):
+        """首页动图按语言展示，项目页提供三张可放大的真实界面截图。"""
+        for lang in LOCALES:
+            catalog = (ROOT / f"README{lang}.md").read_text()
+            article = (ROOT / f"agent-scope/README{lang}.md").read_text()
+            self.assertIn(f"assets/agent-scope-preview{lang}.gif", catalog)
+            for scene in ("overview", "issues", "context"):
+                asset = f"../assets/agent-scope-{scene}.webp"
+                self.assertIn(f"]({asset})]({asset})", article)
+
     def test_vector_assets(self):
         """确保所有 SVG 可以缩放，不嵌入脚本或外部图片。"""
         for path in (ROOT / "assets").glob("*.svg"):

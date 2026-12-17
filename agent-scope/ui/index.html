@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Scope · 工具观测</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c1c22;--gray:#777982;--line:#e1e1e6;--soft:#f3f3f6;--blue:#5146e7;--wash:#ecebff;--paper:white;--hover:#f8f8fc;--track:#ececf1}
+body{margin:0;background:var(--soft);color:var(--ink);font:13px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+main,header{padding:0 16px}main{padding-bottom:20px}
+.flex,.split,header,nav,.tabs,.controls,.line,.chip,.source,.dest,.rank,.summary,.tool,.meter,.clients,.spark{display:flex;align-items:center;gap:8px}
+.split,.line{justify-content:space-between}.line,.controls,.split{flex-wrap:wrap}
+button,input,select{font:inherit;font-size:12px;color:inherit;background:var(--paper);border:1px solid var(--line);padding:4px 9px;border-radius:6px;cursor:pointer;min-width:0}
+button:hover,select:hover{border-color:#aaa8c6;color:var(--blue)}input{cursor:text}
+:focus-visible{outline:2px solid #968fea;outline-offset:2px}
+button.link,.rank,.dest,.bar,.bare{background:none;border:0;padding:0;border-radius:0;font-size:inherit}
+button.link{text-align:left}button.link:hover{text-decoration:underline}
+h1,h2,p{margin:0}h1,h2{font-size:13px;font-weight:600}b,strong{font-weight:600}small,.muted,footer{color:var(--gray);font-size:12px}
+header{height:47px;display:grid;grid-template-columns:1fr auto 1fr;gap:12px}
+.brand{font-weight:660;font-size:14px;letter-spacing:-.3px;white-space:nowrap}
+nav,.tabs{gap:2px}nav button,.tabs button{background:none;border-color:transparent;color:var(--gray);padding:4px 12px}
+nav .on,.tabs .on{background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:0 1px 2px #0000000b}
+.actions{justify-self:end;color:var(--gray);gap:14px}.actions button{display:flex}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;min-width:0}
+.summary{display:grid;grid-template-columns:minmax(220px,23fr) minmax(353px,39fr) minmax(274px,38fr);gap:0;padding:15px 0}
+.summary>section{padding:0 clamp(14px,1.5vw,30px);min-width:0}
+.summary>section+section{border-left:1px solid var(--line)}
+.total{font-size:44px;line-height:1.12;letter-spacing:-1.5px;font-weight:300}
+.headline{align-items:baseline;gap:10px;margin-top:5px;white-space:nowrap}.headline b{color:var(--blue);font-size:15px}
+.facts{gap:6px 14px;flex-wrap:wrap;margin:3px 0 8px;color:var(--gray);font-size:12px}.facts b{color:var(--ink)}
+.bars{height:38px;display:flex;gap:3px;align-items:end}
+.bar{position:relative;flex:1;height:100%;display:flex;align-items:end;justify-content:center;color:var(--gray)}
+.bar i{width:100%;background:#c9c9d1;border-radius:2px;min-height:2px}.bar:last-child i,.bar:hover i,.bar:focus-visible i{background:var(--blue)}
+.axis{margin-top:3px;font-size:11px;color:var(--gray)}.axis span:last-child{color:var(--blue)}
+.axis b{color:var(--ink);font-weight:500}.summary .split{min-height:19px}.summary h2{font-size:13px}
+.flow{display:grid;grid-template-columns:110px minmax(95px,1fr) 95px;align-items:center;gap:8px;margin-top:9px}
+.source,.dest{justify-content:space-between;width:100%;height:44px;font-size:12px;gap:4px;white-space:nowrap}
+.dest{height:33px}.dest b,.rank strong{font-weight:530}
+.flow svg{width:100%;height:132px;overflow:visible;background:radial-gradient(var(--line) .7px,transparent .8px) 0 0/8px 8px}
+.flow path{fill:none;opacity:.5}.flow path:hover{opacity:1}
+.dot,.client:before{content:'';width:7px;height:7px;border-radius:50%;display:inline-block;flex:none;background:var(--paint,var(--blue))}
+.client{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+[data-client=claude]{--paint:#d67a52}[data-client=codex]{--paint:#5770ed}[data-client=agy]{--paint:#279b7a}
+.client:before{border-radius:2px;width:8px;height:8px}
+.ranks{margin-top:9px}.rank{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(50px,1fr) 26px;gap:9px;width:100%;height:26px;text-align:left;font-size:12px}
+.rank span,.ellipsis{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}.rank b{text-align:right;font-weight:500;color:var(--blue)}
+.track{display:block;height:6px;background:var(--track);border-radius:2px;overflow:hidden}.track i{display:block;height:100%;background:#928bf1;border-radius:2px}.rank:first-child i,.rank:hover i{background:var(--blue)}
+.line{margin:10px 0}.tabs{padding:2px;background:var(--track);border-radius:7px}.tabs button{padding:2px 9px}
+.lead{font-size:12px;min-width:0;flex:1;gap:6px;white-space:nowrap}.lead button{color:var(--blue);max-width:46vw;font-weight:550}
+.controls{gap:6px}.controls input{width:174px}.controls select{max-width:160px}
+.chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.chip{border-radius:18px;gap:6px;padding:3px 10px}
+.chip b{font-weight:550;color:var(--gray)}.chip.on{background:var(--wash);color:var(--blue);border-color:transparent}.chip.on b{color:inherit}
+.scroll{overflow:auto;max-height:calc(100vh - 410px);min-height:0;scrollbar-width:thin}
+table{width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:12px;text-align:left}
+td,th{padding:5px 11px;height:34px}th{position:sticky;top:0;z-index:1;color:var(--gray);background:var(--hover);font-size:12px;font-weight:500;border-bottom:1px solid var(--line);height:31px}td{border-bottom:1px solid var(--track)}
+tr:last-child td{border:0}tr:hover{background:var(--hover)}
+th:first-child,td:first-child{padding-left:15px}td:last-child,th:last-child{padding-right:15px}
+.right{text-align:right}.tool{min-width:0;gap:8px;max-width:clamp(230px,23vw,510px)}
+.kind{color:#407363;background:#ecf7f2;border-radius:4px;padding:2px 4px;display:inline-block;text-align:center;font:550 10px/1.35 system-ui;width:35px;flex:none}
+.kind[data-k="脚本"]{color:#8752ae;background:#f6eefb}.kind[data-k="MCP"]{color:#4b56a4;background:#edf0fd}.kind[data-k="Skill"]{color:#996325;background:#fcf3e6}
+.tag,.state{background:var(--paper);border:1px solid var(--line);border-radius:14px;display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 8px;white-space:nowrap}
+.tag:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--paint,#acacb5)}
+.fail{--paint:#d65f4d}.slow{--paint:#d79721}.report{--paint:#358979}.ok{--paint:#38aa86}
+.state{border-color:transparent;color:var(--gray);padding:2px 4px;background:transparent}
+.clients{font-size:11px;gap:8px}.clients .client{gap:3px}.clients b{font-weight:500;color:var(--gray)}
+.spark{gap:2px;height:20px;align-items:end;width:clamp(64px,7vw,145px)}.spark i{flex:1;max-width:18px;background:var(--track);border-radius:1px}.spark i.hit{background:#b3aff5}.spark i.hit:last-child{background:var(--blue)}
+.meter{gap:8px}.meter .track{width:clamp(35px,4vw,85px);height:4px}.meter b{min-width:17px;text-align:right}
+.active{color:var(--blue)}.empty{padding:28px;text-align:center;color:var(--gray)}
+footer{margin-top:8px;font-size:11px}.other{max-height:calc(100vh - 192px)}
+dialog{margin:0 0 0 auto;border:0;width:min(600px,100vw);height:100%;max-height:100%;max-width:100%;padding:0;background:var(--paper);color:inherit}dialog::backdrop{background:#22233655}
+.dialoghead{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 18px;overflow-wrap:anywhere}
+.event{padding:12px 18px;border-bottom:1px solid var(--line)}.event p{margin:5px 0;overflow-wrap:anywhere}.event small{overflow-wrap:anywhere}.event .flex{flex-wrap:wrap;gap:6px}
+[v-cloak]{display:none}
+@media(min-width:1580px){table,.rank,.source,.dest,button,input,select,small,.muted{font-size:13px}.tool{max-width:26vw}.flow{grid-template-columns:126px 1fr 110px}.summary{grid-template-columns:22fr 39fr 39fr}.clients,.tag,.state{font-size:12px}.spark{gap:3px}td{height:36px}}
+@media(max-width:1370px){th,td{padding-inline:7px}.clients .client{font-size:0;gap:1px}.clients b{font-size:11px;margin-left:3px}.summary>section{padding-inline:13px}.tool{max-width:215px}.meter .track{display:none}.spark{width:64px}.flow{grid-template-columns:105px 1fr 87px}.narrow{display:none}}
+@media(max-width:960px){main,header{padding-inline:10px}.summary{grid-template-columns:1fr 1.7fr}.summary>section:last-child{display:none}.scroll{max-height:none}.actions small{display:none}.lead{flex-basis:100%}.lead button{max-width:55vw}.optional{display:none}.line{gap:6px}.tool{max-width:185px}.clients .client{font-size:11px;gap:3px}.clients .client b{display:none}nav button{padding-inline:7px}}
+@media(max-height:680px){.scroll{max-height:none}}
+@media(max-width:800px){.summary{display:block;padding:10px 0}.summary>section+section{border-left:0;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.flow{margin-top:2px;grid-template-columns:102px 1fr 85px}.flow svg{height:100px}.source{height:33px}.dest{height:25px}header{display:flex;flex-wrap:wrap;height:auto;gap:4px;padding-block:8px}.actions{margin-left:auto}nav{order:3;width:100%;justify-content:space-between}nav button{padding-inline:6px}
+.controls input{flex:1;width:96px}.controls{width:100%}.lead{flex-wrap:wrap;white-space:normal}.lead button{max-width:80vw}.summary .headline{margin-top:1px}.total{font-size:36px}.facts{margin-bottom:2px}.bars{height:30px}
+.desktop{display:none}.tool{display:grid;gap:2px;max-width:35vw}.tool .link{white-space:normal;overflow-wrap:anywhere}.issues td,.issues th{padding:4px 5px;font-size:11px}.issues .tag{padding:2px 4px;font-size:10px;gap:2px}.issues .state{max-width:62px}.chip{padding:3px 7px}.rank{gap:4px}.flow .flex{gap:4px}}
+@media(prefers-color-scheme:dark){:root{--ink:#ededf0;--gray:#a8a8b2;--line:#39393f;--soft:#1b1b1e;--paper:#252528;--hover:#2d2d32;--track:#38383f;--blue:#a39bff;--wash:#393456;color-scheme:dark}.kind{filter:brightness(.85)}.bar i{background:#686873}}
+@media(min-width:1190px) and (max-width:1370px){.clients .client{font-size:11px;gap:2px}.narrow{display:inline}.tool{max-width:220px}}
+@media(max-width:1080px){.clients .client{font-size:0}.tool{max-width:190px}.spark{width:55px}}
+@media(min-width:721px) and (max-width:800px){.summary{display:grid;grid-template-columns:1fr 1.55fr}.summary>section+section{border-top:0;border-left:1px solid var(--line);margin:0;padding-top:0}.tool{display:flex;max-width:235px}.issues td,.issues th{padding:6px 10px}.desktop{display:table-cell}.optional{display:none}.issues td:nth-child(8),.issues th:nth-child(8){display:none}}
+.spark.long{gap:0}.spark.long i{border-radius:0}.bar b{position:absolute;font-size:10px;color:var(--gray);font-weight:500;line-height:1}
+.bars{margin-top:4px}.axis{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+@media(max-width:560px){.line{margin:7px 0}.summary{padding:9px 0}.controls{justify-content:space-between}.lead{gap:4px}.lead button{max-width:65vw}.chips{gap:4px}.chips .chip{font-size:11px;padding:3px 6px;gap:4px}.source,.dest{font-size:11px}.flow{margin-top:0}.axes{font-size:10px}.flow svg{height:86px}.source{height:29px}.dest{height:22px}.facts{display:none}.summary .facts{display:flex}.issues .tool{max-width:30vw}.tool .link{font-size:11px}.issues th,.issues td{padding-inline:4px}}
+.signatures{padding:10px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
+.reasons{max-height:180px;overflow:auto;margin-top:6px}
+.reason{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;width:100%;padding:7px 9px;margin-bottom:3px}
+.reason.on{background:var(--wash);border-color:var(--blue)}.reason small{white-space:nowrap}.reason span{overflow-wrap:anywhere}
+.diagnostic{padding:6px 9px;border-left:2px solid #d65f4d;background:var(--soft);font-size:12px}
+.event .flex{margin:7px 0}.event small{font-size:11px}
+.flow{grid-template-columns:108px minmax(48px,1fr) 188px;gap:6px}
+.dest{display:grid;grid-template-columns:7px 1fr auto;text-align:left;gap:6px;line-height:1.15;padding:0 3px;border-radius:5px}
+.dest:hover,.dest.active{background:var(--wash)}.dest span,.dest b{font-size:12px;font-weight:550}
+.dest small{display:block;font-size:10px;line-height:1.3;margin-top:1px;font-weight:400}
+.layer-code{font-size:10px;color:var(--paint);letter-spacing:.2px}
+.signals{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.layer1{--paint:#d65f4d}.layer2{--paint:#8653d4}.layer3{--paint:#258572}
+@media(min-width:1400px){.flow{grid-template-columns:125px 1fr 207px}.dest small{font-size:11px}.dest span,.dest b{font-size:13px}}
+@media(min-width:961px) and (max-width:1150px){.summary{grid-template-columns:23fr 43fr 34fr}.flow{grid-template-columns:102px minmax(42px,1fr) 184px}}
+@media(max-width:720px){.flow{grid-template-columns:92px 1fr 169px;gap:3px}.flow svg{height:124px}.dest{height:31px;gap:4px}.source{height:41px}.source .client{gap:3px}.dest span,.dest b{font-size:11px}.dest small{font-size:10px}.issues .tag:before{display:none}.issues .tag{white-space:normal}.lead{white-space:normal}}
+@media(max-width:370px){.flow{grid-template-columns:82px 1fr 155px}.source,.dest small{font-size:9px}.source .client:before{display:none}.summary>section{padding-inline:9px}}
+.source{display:flex;padding:0 3px;border:0;background:transparent;position:relative}
+.source:hover,.source.active{background:var(--wash);color:var(--blue)}
+.source.active{font-weight:600;box-shadow:inset 0 0 0 1px #8575dd44}
+@media(max-width:1150px){.source{padding:0 1px;gap:2px}}
+.bar.selected i{background:var(--blue)}.bar.dim i{opacity:.32!important}.triage{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.triage button{padding:4px 9px;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--gray)}
+.triage button:hover,.triage button.on,.focus-call td,.chain .active{background:var(--wash);color:var(--blue)}
+.triage button:disabled{opacity:.45;cursor:default}.chain{margin:10px 0;border-block:1px solid var(--line);padding:7px 0}
+.chain button{display:grid;grid-template-columns:72px minmax(80px,1fr) auto;gap:8px;width:100%;padding:7px 4px;text-align:left;background:none;border:0;color:inherit;align-items:center}
+.chain button:hover{background:var(--wash)}.chain button b{overflow-wrap:anywhere}.chain small{font-variant-numeric:tabular-nums}
+.event .diagnostic{overflow-wrap:anywhere}.event .review{padding:8px;background:var(--wash);border-radius:5px;margin:6px 0}
+</style>
+<div id="app" v-cloak>
+<header>
+<div class="brand flex"><svg viewBox="0 0 22 22" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8.5"/><path d="M0 11h7l3-5 3 10 2-5h7"/></svg>Agent Scope</div>
+<nav><button v-for="(v,k) in views" :key="k" :class="{on:k===page}" @click="go(k)">{{v.title}}</button></nav>
+<div class="flex actions"><small v-if="page==='issues'&&latest">最近调用 {{latest}}</small>
+<button class="bare" @click="load" aria-label="刷新数据" title="刷新数据"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-15-2M4 14a8 8 0 0 0 15 2"/></svg></button></div>
+</header>
+<main>
+<div class="line" v-if="page!=='issues'"><button class="link" @click="back">← 返回{{backLabel}}</button><small>工具概览 ／ {{view.title}}{{filter?' ／ 筛选结果':''}}</small></div>
+<div v-if="error" class="tag fail" role="alert">{{error}}</div>
+<div v-if="busy" class="empty">正在汇总调用…</div>
+<template v-else-if="page==='issues'">
+<div class="panel summary">
+<section>
+<div class="split"><h1>问题调用</h1><small>占全部 {{rate}}</small></div>
+<div class="flex headline"><span class="total">{{num(totals[2])}}</span><small>/ {{num(totals[0])}} 次调用</small></div>
+<div class="facts flex"><span><b>{{num(totals[3])}}</b> 个会话受影响</span><span><b>{{num(totals[1])}}</b> 个工具</span></div>
+<div class="bars" @mouseleave="hovered=-1">
+<button v-for="(b,i) in bins" class="bar" :aria-label="b.caption+'，'+b.count+' 次问题调用'" @mouseenter="hovered=i" @focus="hovered=i" @blur="hovered=-1" :class="{selected:lo&&b.from>=+lo&&b.to<=+hi,dim:lo&&(b.to<=+lo||b.from>=+hi)}" title="点击筛选日期，Shift 点击扩展区间" @click="period(b,$event.shiftKey)">
+<i :style="{height:90*b.count/peak+'%',opacity:b.count?1:.35}"></i><b v-if="bins.length<=7&&b.calls" :style="{bottom:90*b.count/peak+'%'}">{{b.count}}</b></button></div>
+<div class="axis split" v-if="highlight"><b>{{highlight.caption}} · {{highlight.count}} 次问题 / {{highlight.calls}} 次调用</b></div>
+<div class="axis split" v-else-if="bins.length"><span>{{bins[0].date}}</span><span>峰值 {{Math.max(...bins.map(b=>b.count))}} 次</span><span>{{bins[bins.length-1].caption.slice(-5)}}</span></div>
+</section>
+<section>
+<div class="split"><h2>问题分布</h2><button v-if="agent" class="chip on" @click="chooseAgent(agent)" aria-label="取消客户端筛选">{{agents[agent]}} ×</button><small v-else title="多层命中时，依次取业务异常、执行异常、Agent 反馈、慢调用">每次调用只计一个主问题</small></div>
+<div class="flow">
+<div><button v-for="c in clients" :key="c.id" class="source" :class="{active:agent===c.id}" :aria-pressed="agent===c.id"
+ :title="agent===c.id?'取消客户端筛选':'只看 '+c.name" @click="chooseAgent(c.id)">
+<span class="client" :data-client="c.id">{{c.name}}</span><b>{{num(sourceTotals[c.id]??c.total)}}</b></button></div>
+<svg viewBox="0 0 200 120" preserveAspectRatio="none" role="img" aria-label="各客户端的问题流向，线宽表示次数">
+<defs><linearGradient v-for="p in parts" :id="p.id"><stop stop-color="#9897ab"/><stop offset="1" :stop-color="paint[p.id]"/></linearGradient></defs>
+<path v-for="l in links" :d="l.d" :stroke="'url(#'+l.id+')'" :stroke-width="l.width" :style="{opacity:category==='all'||category===l.id ? 0.62 : 0.1}"><title>{{l.title}}</title></path>
+</svg>
+<div><button v-for="p in parts" class="dest" :class="{active:category===p.id}" :aria-pressed="category===p.id" @click="choose(p.id)">
+<i class="dot" :style="{'--paint':paint[p.id]}"></i><span>{{p.label}}<small>{{examples[p.id]}}</small></span><b>{{num(p.count)}}</b></button></div>
+</div>
+</section>
+<section>
+<div class="split"><h2>影响范围最大的工具</h2><small>去重会话</small></div>
+<div class="ranks"><button v-for="r in topTools" class="rank" @click="inspect([r[0],'*',r.at(-1)])" :title="title(r[0])+' · '+r[2]+' 次问题 / '+r[1]+' 次调用'">
+<span>{{title(r[0])}}</span><span class="track"><i :style="{width:r[3]/topTools[0][3]*100+'%'}"></i></span><b>{{r[3]}}</b></button>
+<div class="empty" v-if="!topTools.length">没有问题记录</div>
+</div>
+</section>
+</div>
+<div class="line">
+<div class="flex lead" v-if="lead"><span class="dot" :style="{'--paint':paint[lead[9]]}"></span><b>优先排查</b>
+<button class="link ellipsis" @click="inspect(lead)">{{title(lead[0])}} ↗</button>
+<span>{{groups[lead[9]]}} · {{label(lead[1])}} {{num(lead[2])}} 次，影响 {{num(lead[3])}} 个会话</span></div>
+<b v-else>当前范围暂无待处理问题</b>
+<div class="controls">
+<div class="tabs"><button v-for="d in ranges" :class="{on:days===d}" @click="days=d;lo='';hi='';go(page)">{{d?'近 '+d+' 天':'全部时间'}}</button></div>
+<select v-model="scope" @change="go(page)" aria-label="调用范围"><option v-for="(name,key) in scopes" :value="key">{{name}}</option></select>
+</div>
+</div>
+<div class="triage">
+<button v-for="(v,k) in modes" :aria-pressed="k===mode" :key="k" :class="{on:k===mode}" @click="mode=k;enter('/')">{{v}} · {{k==='hints'?report.hints.length+(report.more?'+':'')+' 条':data.filter(r=>flagged(r,k)).length+' 组'}}</button>
+<button v-if="lo" class="on" @click="period()">{{stamp(+lo).slice(0,5)}} – {{stamp(+hi-1).slice(0,5)}} ×</button>
+<small v-if="reportError">线索读取失败，请刷新</small>
+<small v-else-if="mode==='hints'">同轮失败后 60 秒内的后续行为，或超过 5 分钟未结束。仅供排查，不计入异常。</small>
+<small v-else-if="mode==='repeat'">当前时段同类问题至少发生两次</small>
+<small v-else-if="mode==='fresh'">本机历史中首次出现在所选时段</small>
+</div>
+<template v-if="mode==='hints'">
+<div class="panel scroll"><table><thead><tr><th>时间</th><th>工具</th><th>疑似线索</th><th>下一次调用</th><th>排查</th></tr></thead>
+<tbody><tr v-for="h in report.hints" :key="h.key"><td>{{stamp(h.time)}}</td><td>{{title(h.tool)}}</td><td>{{h.type==='pending'?'长时间未完成':h.type==='repeat'?'疑似重试':'可能换用其他工具'}}</td><td>{{h.type==='pending'?'—':title(h.next)}}</td><td><button class="link" @click="openCall(h.key,report.hints.map(x=>x.key))">查看上下文 ↗</button></td></tr></tbody></table>
+<div v-if="!report.hints.length&&!reportError" class="empty">当前范围暂无疑似线索</div></div>
+<div class="triage"><button v-if="offset" @click="refine('offset',String(offset-500))">上一页</button><button v-if="report.more" @click="refine('offset',String(offset+500))">下一页</button></div>
+</template><template v-else>
+<div class="line">
+<div class="chips">
+<button class="chip" :class="{on:category==='all'}" @click="choose('all')">全部 <b>{{num(totals[2])}}</b></button>
+<button class="chip" v-for="p in parts" :title="examples[p.id]" :aria-pressed="category===p.id" :class="{on:category===p.id}" @click="choose(p.id)"><i class="dot" :style="{'--paint':paint[p.id]}"></i>{{p.label}} <b>{{num(p.count)}}</b></button>
+<small>{{visible.length}} 组</small>
+</div>
+<div class="controls">
+<input type="search" v-model="search" placeholder="搜索工具或问题" aria-label="搜索工具或问题">
+<select v-model="status" aria-label="问题状态筛选"><option v-for="(v,k) in states" :value="k">{{k==='all'?'全部状态':v}}</option></select>
+<select v-model="sort" aria-label="排序"><option value="impact">影响会话最多</option><option value="count">出现次数最多</option><option value="ratio">问题占比最高</option><option value="average">平均耗时最长</option><option value="max">最长耗时优先</option><option value="recent">最近发生</option></select>
+</div></div>
+<div class="panel scroll" v-if="visible.length">
+<table class="issues">
+<thead><tr><th>工具 / Skill</th><th>主要问题</th><th class="optional">来源与次数</th>
+<th class="right"><button class="bare" @click="order('count')">次数<span class="narrow"> / 总调用</span> {{sort==='count'?'↓':''}}</button></th>
+<th class="right desktop" title="该类问题次数除以该工具在所选时段的总调用数"><button class="bare" @click="order('ratio')">占比 {{sort==='ratio'?'↓':''}}</button></th>
+<th><button class="bare" @click="order('impact')">会话 {{sort==='impact'?'↓':''}}</button></th>
+<th class="desktop">发生趋势</th>
+<th class="right desktop"><button class="bare" @click="order('average')">平均耗时 {{sort==='average'?'↓':''}}</button></th>
+<th class="right optional"><button class="bare" @click="order('max')">最长耗时 {{sort==='max'?'↓':''}}</button></th>
+<th class="desktop"><button class="bare" @click="order('recent')">最近发生 {{sort==='recent'?'↓':''}}</button></th><th>状态</th></tr></thead>
+<tbody><tr v-for="r in visible" :key="JSON.stringify(r.slice(0,2))">
+<td><div class="tool"><span class="kind" :data-k="type(r[0])">{{type(r[0])}}</span><button class="link ellipsis" :title="r[0]" @click="inspect(r)">{{title(r[0])}}</button></div></td>
+<td><button class="tag" :style="{'--paint':paint[r[9]]}" @click="inspect(r)" :title="groups[r[9]]+' · '+examples[r[9]]"><b class="layer-code">{{code(r[9])}}</b>{{label(r[1])}}</button></td>
+<td class="optional"><div class="clients"><span v-for="[k,v] in clientList(r)" class="client" :data-client="k" :title="agents[k]+' '+v+' 次'">{{agents[k]}}<b>{{v}}</b></span></div></td>
+<td class="right"><b>{{num(r[2])}}</b><span class="muted narrow"> / {{num(toolMap.get(r[0])[1])}}</span></td>
+<td class="right desktop" :title="r[2]+' / '+toolMap.get(r[0])[1]">{{pct(r[2],toolMap.get(r[0])[1])}}</td>
+<td><div class="meter"><b>{{num(r[3])}}</b><span class="track"><i :style="{width:r[3]/maxImpact*100+'%'}"></i></span></div></td>
+<td class="desktop"><div class="spark" :class="{long:bins.length>14}"><i v-for="v in spark(r)" :title="v.caption" :class="{hit:v.n}" :style="{height:v.h+'px'}"></i></div></td>
+<td class="right desktop" :title="'有耗时记录 '+r[8]+' / '+r[2]">{{duration(r[6])}}</td>
+<td class="right optional">{{duration(r[7])}}</td><td class="muted desktop">{{stamp(r[4])}}</td>
+<td><select class="state" :value="r[5]" @change="mark(r,$event)" aria-label="问题状态"><option value="open">待处理</option><option value="resolved">已解决</option><option value="ignored">忽略</option></select></td>
+</tr></tbody></table></div>
+<div v-else class="empty panel">没有匹配的问题，试试切换状态或清除搜索。</div>
+</template><footer class="split"><span>次数 / 工具总调用　·　趋势按行独立缩放　·　耗时仅统计有记录的问题调用　·　缺少时间戳时取日志修改时间</span><span>仅本机 · 慢调用 ≥ 30 秒</span></footer>
+</template>
+<template v-else>
+<div class="line"><div class="controls"><h2>{{view.title}}</h2><small>{{view.note}}</small></div>
+<div v-if="page!=='settings'" class="controls">
+<button v-if="filter" @click="go('sessions')">清除筛选 ×</button>
+<select v-model="scope" @change="go(page)" aria-label="调用范围"><option v-for="(name,key) in scopes" :value="key">{{name}}</option></select>
+<input type="search" v-model="search" placeholder="搜索当前列表" aria-label="搜索当前列表"></div></div>
+<section class="panel scroll other">
+<table v-if="page==='settings'"><tbody><tr v-for="(v,k) in settings"><th>{{k}}</th><td>{{v}}</td></tr></tbody></table>
+<div v-else-if="!visible.length" class="empty">暂无匹配记录</div>
+<div v-else><table><thead><tr><th v-for="v in view.columns">{{v}}</th></tr></thead>
+<tbody><tr v-for="row in visible" :class="{'focus-call':focusKey&&row.at(-1)===focusKey}" :key="JSON.stringify(row)">
+<td v-for="(cell,i) in row.slice(0,view.columns.length)">
+<button v-if="i===0" class="link" :title="cell" @click="go('sessions',page==='sessions'?row.at(-2):row.at(-1))">{{page==='sessions'?cell.split(':')[0]+' · '+cell.slice(-8):title(cell)}} ↗</button>
+<button v-else-if="page==='sessions'&&i===7" class="link" @click="timelineCall(row)">{{cell==='—'?'查看详情':cell}} ↗</button>
+<span v-else-if="page==='sessions'&&i===1">{{stamp(cell)}}</span>
+<span v-else-if="page==='sessions'&&i>=3&&i<=5" :class="color(i,cell)">{{signal(i,cell)}}</span>
+<span v-else>{{cell??'—'}}</span>
+</td></tr></tbody></table></div>
+</section>
+<div class="line" v-if="page==='sessions'&&(offset||data.length===500)"><button class="link" :disabled="!offset" @click="refine('offset',String(offset-500))">上一页</button><small>第 {{offset/500+1}} 页</small><button class="link" :disabled="data.length!==500" @click="refine('offset',String(offset+500))">下一页</button></div>
+</template>
+<dialog ref="dialog" @cancel.prevent="back" aria-label="调用证据">
+<div class="dialoghead split"><div><h2>{{heading}}</h2><small><button class="link" @click="back">← 返回{{backLabel}}</button> ／ 调用证据 · {{detail.length}} 条</small></div><button @click="closeDrawer" aria-label="关闭">✕</button></div>
+<div v-if="detailError" class="empty">{{detailError}}</div>
+<section v-if="signatures.length" class="signatures">
+<div class="split"><b>错误分组 · {{signatures.length}} 组</b><button v-if="fingerprint" class="link" @click="refine('fp','')">取消筛选 ×</button><small>脱敏摘要仅保留 30 天</small></div>
+<div class="reasons">
+<button v-for="e in signatures" :key="e[3]" class="reason" :class="{on:fingerprint===e[3]}" @click="refine('fp',fingerprint===e[3]?'':e[3])" :title="title(e[0])+' · '+e[3]">
+<span><small v-if="signatures.some(x=>x[0]!==e[0])">{{title(e[0])}} · </small><b>{{label(e[1])}}</b>　{{errorText[e[2]]||e[2]||'未识别具体原因'}}</span>
+<small>{{e[4]}} 次 · {{e[5]}} 个会话</small></button>
+</div>
+<div v-if="fingerprint&&!matches.length" class="muted">没有匹配记录。</div>
+</section>
+<article class="event" v-for="r in matches" :key="r[0]+r[7]">
+<div class="split"><b>{{stamp(r[1])}}</b><button class="link" @click="single?locateCall(r):go('sessions',r.at(-2))">{{r[0].split(':')[0]}} · {{r[0].slice(-8)}} ↗</button></div>
+<div class="split"><p>{{title(r[2])}} · {{duration(r[6])}}</p><button class="link" v-if="!single" @click="openCall(r.at(-1),matches.map(x=>x.at(-1)))">查看调用详情 ↗</button></div>
+<template v-if="single">
+<div class="triage"><button :disabled="index<=0" @click="step(-1)">上一条</button><small v-if="index>=0">{{index+1}} / {{peers.length}}</small><button :disabled="index<0||index>=peers.length-1" @click="step(1)">下一条</button><button @click="copyError">{{copied||'复制脱敏诊断'}}</button><button @click="locateCall(r)">完整会话 ↗</button></div>
+<section class="diagnostic"><b>本机诊断 · 已脱敏</b>　<small>{{!['verified','unknown'].includes(r[4])?'L2 · 业务结果':r[3]==='failed'||r[3]==='timeout'||r[3]==='interrupted'||r[3]?.startsWith('exit ')&&r[3]!=='exit 0'?'L1 · 执行结果':r[5]?'L3 · Agent 反馈，需核实':r[6]>=30000?'性能 · 计时记录':'调用记录'}}</small><p>{{message}}</p></section>
+<div class="review"><b>排查建议</b>　{{meta.advice}}</div>
+<div class="chain"><div class="split"><b>调用上下文</b><small>{{meta.basis==='turn'?'同轮前后各 3 次 · 时间顺序不代表依赖':meta.basis==='steps'?'相邻步骤 · 轮次未知':'缺少轮次，无法可靠关联'}}</small></div>
+<button v-for="x in meta.context" :aria-current="x.current?'step':undefined" :key="x.key" :class="{active:x.current}" :disabled="x.current" @click="openCall(x.key,meta.context.map(y=>y.key))"><small>{{new Date(x.time).toLocaleTimeString('zh-CN',{hour12:false})}}</small><b>{{title(x.name)}} <small v-if="x.current">当前</small></b><span>{{x.l2!=='unknown'?signal(4,x.l2):signal(3,x.l1)}} · {{duration(x.ms)}}<small v-if="x.l3"> · {{signal(5,x.l3)}}</small></span></button></div>
+<section v-if="meta.comparison" class="review"><b>解决前后 7 天 · 同工具同类异常率</b><p>{{stamp(meta.comparison[0])}} 标记解决 · 所有客户端</p>
+{{ratio(meta.comparison[2],meta.comparison[1])}} → {{ratio(meta.comparison[4],meta.comparison[3])}}
+<small v-if="Math.min(meta.comparison[1],meta.comparison[3])<10"> · 样本不足</small><small v-else-if="Date.now()-meta.comparison[0]<604800000"> · 观察中</small></section>
+</template>
+<div class="signals"><span v-for="i in [3,4,5]" :class="color(i,r[i])||'tag'">{{evidenceNames[i-3]}} · {{signal(i,r[i])}}</span>
+<span v-if="r[6]>=30000" class="tag slow">性能 · 慢调用 ≥ 30 秒</span></div>
+<p class="diagnostic" v-if="r[11]">{{diagnosis(r)}} <small v-if="r[9]&&errorText[r[9]]"> · {{r[9]}}</small></p>
+<p v-else-if="r[3]==='failed'||r[3]==='timeout'||(r[3]?.startsWith('exit ')&&r[3]!=='exit 0')||!['unknown','verified'].includes(r[4])" class="muted">未取得可安全展示的错误详情，或已超过保留期。</p>
+<small>调用 ID　{{r[7]}} <span v-if="r[11]">　指纹 {{r[11]}}</span></small>
+</article>
+<div class="line" v-if="!single&&(offset||detail.length===500)"><button class="link" :disabled="!offset" @click="refine('offset',String(offset-500))">上一页</button><small>第 {{offset/500+1}} 页</small><button class="link" :disabled="detail.length!==500" @click="refine('offset',String(offset+500))">下一页</button></div>
+</dialog>
+</main></div>
+<script src="/app.js"></script></html>

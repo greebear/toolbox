@@ -6,7 +6,7 @@
 
 Developer tools you can run yourself or set up with a coding agent.
 
-<sub>Click a tool name or GIF to watch the full terminal demo.</sub>
+<sub>Click a tool name or GIF for the full demo and setup guide.</sub>
 
 </div>
 
@@ -66,6 +66,22 @@ Turn YAML into a terminal GIF for your README. **Offline rendering · 0 tokens.*
 <td width="58%" valign="middle">
 
 [![Typing npm test, pressing Enter and zooming in on the result](assets/terminal-demo-preview.gif)](terminal-demo/README.en.md)
+
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### [Agent Scope](agent-scope/README.en.md)
+
+A tool exited with code 0 but returned HTTP 401. Trace failures and slow calls across Codex, Claude Code and Antigravity CLI locally, without extra model calls.
+
+[Setup](agent-scope/GUIDE.en.md#setup) · [AI prompt](agent-scope/GUIDE.en.md#agent)
+
+</td>
+<td width="58%" valign="middle">
+
+[![Agent Scope](assets/agent-scope-preview.en.gif)](agent-scope/README.en.md)
 
 </td>
 </tr>

@@ -35,7 +35,12 @@ def requirements():
     os.environ["PATH"] = str(quality.BIN) + os.pathsep + os.environ["PATH"]
     os.environ["RUSTUP_TOOLCHAIN"] = quality.RUST
     missing = []
-    for tool, version in {**quality.VERSIONS, "rustc": quality.RUST, "rustfmt": None}.items():
+    for tool, version in {
+        **quality.VERSIONS,
+        "rustc": quality.RUST,
+        "rustfmt": None,
+        "cargo-clippy": None,
+    }.items():
         flag = "version" if tool == "gitleaks" else "--version"
         if shutil.which(tool):
             result = subprocess.run([tool, flag], capture_output=True, text=True)
@@ -117,8 +122,29 @@ def demo():
             run("./bin/terminal-demo", "render", f"examples/{name}.yaml", "-o", f"../{name}.gif", cwd=folder)
 
 
+def scope():
+    """用锁定版本构建本地前端，执行 Rust 单测和临时主目录集成测试。"""
+    folder = Path("agent-scope")
+    with tempfile.TemporaryDirectory() as tmp:
+        temp = Path(tmp)
+        for name in ("package.json", "package-lock.json", "app.ts"):
+            shutil.copyfile(folder / "ui" / name, temp / name)
+        run("npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund", cwd=temp)
+        run("npm", "run", "build", cwd=temp)
+        shutil.copyfile(temp / "app.js", folder / "ui/app.js")
+    run("cargo", "clippy", "--locked", "--all-targets", "--", "-D", "warnings", cwd=folder)
+    run("cargo", "test", "--locked", "--release", cwd=folder)
+    run("cargo", "build", "--locked", "--release", cwd=folder)
+    python("agent-scope/tests/test_scope.py")
+    python("agent-scope/tests/test_routes.py")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        python("agent-scope/tests/test_live.py")
+
+
 def suites(targets):
     """根据工具名称集合执行对应隔离测试。"""
+    if "agent-scope" in targets:
+        scope()
     if "git-identity" in targets:
         python("git-identity/tests/test_identity.py")
     if "codex-suggest" in targets:

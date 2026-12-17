@@ -8,12 +8,12 @@
 | --- | --- |
 | `./scripts/check --setup` | 首次安装或更新固定版本的检查工具 |
 | `./scripts/check` | 检查全仓质量和双语文档，按改动运行工具测试 |
-| `./scripts/check --all` | 运行全部三个工具的基础测试，包括临时渲染两张 GIF |
+| `./scripts/check --all` | 运行全部四个工具的基础测试，包括临时渲染两张 GIF |
 | `./scripts/check --fix` | 对全仓 Python、Rust、Bash 自动排版并做静态检查。会改文件，之后请查看差异并重新运行检查 |
 
 ## 首次运行
 
-支持 macOS 和 Linux 的 x64、ARM64。准备 Git、Bash、Python 3.9+（含 venv 和 pip）、curl、tar、rustup、Node.js 22+ 和 npm。主 CI 使用 Node.js 24。
+支持 macOS 和 Linux 的 x64、ARM64。准备 Git、Bash、Python 3.9+（含 venv 和 pip）、curl、tar、rustup、C 编译器、Node.js 22+ 和 npm。主 CI 使用 Node.js 24。
 
 ```sh
 ./scripts/check --setup

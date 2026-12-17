@@ -1,0 +1,4 @@
+[build]
+rustc-wrapper = "./scripts/remap.sh"
+# 显式区分启用路径映射的依赖缓存，macOS 由链接器直接移除调试映射。
+rustflags = ["-C", "strip=none"]

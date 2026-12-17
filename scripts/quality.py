@@ -59,8 +59,11 @@ def setup():
     download(f"{gh}mvdan/sh/releases/download/v{fmt}/shfmt_v{fmt}_{key}", HASHES[key][0], "shfmt")
     asset = f"gitleaks_{leak}_{key.replace('amd64', 'x64')}.tar.gz"
     download(f"{gh}gitleaks/gitleaks/releases/download/v{leak}/{asset}", HASHES[key][1], "gitleaks")
-    if subprocess.run(["rustup", "run", RUST, "rustfmt", "--version"], stderr=subprocess.DEVNULL).returncode:
+    if any(
+        subprocess.run(["rustup", "run", RUST, tool, "--version"], stderr=subprocess.DEVNULL).returncode
+        for tool in ("rustfmt", "cargo-clippy")
+    ):
         subprocess.run(
-            ["rustup", "toolchain", "install", RUST, "--profile", "minimal", "--component", "rustfmt"],
+            ["rustup", "toolchain", "install", RUST, "--profile", "minimal", "--component", "rustfmt,clippy"],
             check=True,
         )

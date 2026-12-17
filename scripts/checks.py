@@ -4,7 +4,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
-TOOLS = ("git-identity", "codex-suggest", "terminal-demo")
+TOOLS = ("git-identity", "codex-suggest", "terminal-demo", "agent-scope")
 
 
 def selected(paths):
