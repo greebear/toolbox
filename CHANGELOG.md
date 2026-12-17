@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/greebear/toolbox/compare/v0.2.0...v0.3.0) (2026-12-17)
+
+
+### 新功能 / Features
+
+* **codex-suggest:** 支持跨版本自动适配并升级至 Codex 0.178.0 ([#19](https://github.com/greebear/toolbox/issues/19)) ([8018618](https://github.com/greebear/toolbox/commit/801861895a49144136608494ed6cce0cf359e2ed))
+
 ## [0.2.0](https://github.com/greebear/toolbox/compare/v0.1.3...v0.2.0) (2026-12-17)
 
 
