@@ -1,0 +1,2 @@
+            && let Some(id) = self.root_thread_id()
+            && self.thread_views.current_key() == Some(app_server_client.backend_id().thread(id))

@@ -1,0 +1,6 @@
+impl ChatWidget {
+    /// 返回当前会话接收建议的输入框。
+    pub(crate) fn suggestion_composer(&mut self) -> &mut crate::bottom_pane::ChatComposer {
+        self.bottom_pane.suggestion_composer()
+    }
+}

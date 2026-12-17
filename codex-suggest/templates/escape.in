@@ -1,0 +1,6 @@
+            if self.should_handle_backtrack_esc(key_event)
+                && self.chat_widget.suggestion_composer().suggestion_key(key_event)
+            {
+                tui.frame_requester().schedule_frame();
+                return;
+            }

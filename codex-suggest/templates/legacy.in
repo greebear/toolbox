@@ -1,0 +1,1 @@
+            && let Some(id) = self.primary_thread_id

@@ -1,0 +1,18 @@
+        // 只监听前台主线程的实时事件，忽略回放、辅助线程和其它会话。
+        if std::env::var_os("CODEX_SUGGEST").as_deref() == Some(std::ffi::OsStr::new("1"))
+            && app_server_client.uses_embedded_app_server()
+@identity@
+            && self.chat_widget.thread_id() == Some(id)
+        {
+            let composer = self.chat_widget.suggestion_composer();
+            match &notification {
+                ServerNotification::TurnStarted(n) if n.thread_id == id.to_string() => {
+                    composer.start_suggestion_turn(&n.turn.id);
+                }
+                ServerNotification::TurnCompleted(n) if n.thread_id == id.to_string()
+                    && n.turn.status == codex_app_server_protocol::TurnStatus::Completed => {
+                    composer.finish_suggestion_turn(app_server_client.request_handle(), n.thread_id.clone(), &n.turn.id);
+                }
+                _ => {}
+            }
+        }

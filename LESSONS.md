@@ -6,6 +6,7 @@
 
 | 现象 | 评审时检查 |
 | --- | --- |
+| 相邻方法调整导致补丁失效 | 独立添加访问器，在目标函数内唯一定位。区分源码回测与实际构建。[测试](codex-suggest/tests/test_adapter.py) |
 | 升级后旧进程没有用量记录 | 验证重启与恢复会话，无样本显示未知。[统计测试](codex-suggest/tests/test_stats.py) |
 | 恢复历史会话会稀释建议占比 | 比较前核对分子、分母起点，明确披露计量范围。[占比测试](codex-suggest/tests/test_shares.py) |
 | Git 默认身份可能影响其他项目 | 在隔离目录测试匹配和未匹配的远程地址，验证撤销。[身份测试](git-identity/tests/test_identity.py) |

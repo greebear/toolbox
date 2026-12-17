@@ -38,14 +38,14 @@ Suggest accounted for **9.78%** of combined tokens. **95.13%** of its input came
 
 </details>
 
-**Compatibility** · A third-party build of Codex CLI 0.177.4 for Apple Silicon Macs. The separate launcher shares login and sessions with the original `codex` command, which remains available.
+**Compatibility** · A third-party build of Codex CLI 0.178.0 for Apple Silicon Macs. The separate launcher shares login and sessions with the original `codex` command, which remains available.
 
 > [!IMPORTANT]
 > Each eligible turn can send one extra request with session context to your current model provider. Charges may apply even if no suggestion appears. A prediction never grants permission.
 
 ## How it works
 
-1. **Identify the turn.** [tui.patch](tui.patch) listens for `TurnStarted` and `TurnCompleted` on the foreground main thread. Prediction requires a matching start and successful completion, an empty composer, no popup and Vim mode off.
+1. **Identify the turn.** [adapter.py](adapter.py) listens for `TurnStarted` and `TurnCompleted` on the foreground main thread. Prediction requires a matching start and successful completion, an empty composer, no popup and Vim mode off. Persistent turns skip sampling so Tab remains available for steering.
 2. **Request a draft asynchronously.** [suggestion.rs](suggestion.rs) passes the thread ID and expected turn ID to `thread/sample`. A new turn drops the old receiver. The client requests cancellation if the receiver closes or the 30-second timer expires. Results tagged with a different turn are discarded.
 3. **Check again before display.** [filter.rs](filter.rs) rejects empty results, `NONE`, multiline text, control characters, drafts starting with `!` or `/` and suggestions longer than 120 characters. A busy, unfocused or nonempty composer hides the suggestion.
 4. **Insert the draft.** `suggestion_key()` copies accepted text into the composer. The normal Enter handler sends the message.
@@ -59,7 +59,7 @@ codex-suggest/
 │   ├── codex-suggest    Standalone launcher
 │   ├── fetch-hosts      Download and verify official companions
 │   └── rustc-link       Select the linker for specific targets
-├── tui.patch            Main-thread and composer integration
+├── adapter.py            Main-thread and composer integration
 ├── suggestion.rs        Sampling, cancellation, redraw and keys
 ├── usage.rs             Local sampling events and token counts
 ├── stats.py             Coverage, session totals and acceptance rate

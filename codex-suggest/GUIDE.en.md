@@ -2,7 +2,7 @@
 
 [← Codex Suggest](README.en.md) · [简体中文](GUIDE.md) · **English**
 
-The standalone `codex-suggest` command adds editable next-message predictions to [Codex CLI 0.177.4](https://github.com/openai/codex/tree/rust-v0.177.4). After a successful turn, a suggestion may appear in the idle composer. The original `codex` command stays available.
+The standalone `codex-suggest` command adds editable next-message predictions to [Codex CLI 0.178.0](https://github.com/openai/codex/tree/rust-v0.178.0). After a successful turn, a suggestion may appear in the idle composer. The original `codex` command stays available.
 
 | Input | Effect |
 | --- | --- |
@@ -44,11 +44,11 @@ rustup toolchain install 1.99.1 --component clippy,rustfmt,rust-src
 ./bin/codex-suggest --version
 ```
 
-The first command verifies the source and two [official release artifacts](https://github.com/openai/codex/releases/tag/rust-v0.177.4), prepares a pinned rusty_v8 revision, applies the patch and tests the filter. [bin/fetch-hosts](bin/fetch-hosts) downloads `codex-code-mode-host` and `codex-exec-server`. You can stop here to check patch compatibility without compiling. The second command repeats preparation, builds the release binary and tests update notifications and terminal behavior against a mock model. Expect `codex-cli 0.177.4` from the final command.
+The first command verifies the source and two [official release artifacts](https://github.com/openai/codex/releases/tag/rust-v0.178.0), prepares a pinned rusty_v8 revision, applies the patch and tests the filter. [bin/fetch-hosts](bin/fetch-hosts) downloads `codex-code-mode-host` and `codex-exec-server`. You can stop here to check patch compatibility without compiling. The second command repeats preparation, builds the release binary and tests update notifications and terminal behavior against a mock model. Expect `codex-cli 0.178.0` from the final command.
 
-- Keep changes in the patch and source files in this directory. Preparation resets the patched files under `.build/`. Cargo and rustup also use their own caches.
+- Keep changes in the patch and source files in this directory. Preparation resets patched files in the version-specific cache under `.build/0.178.0/`. Cargo and rustup also use their own caches.
 - If a SHA-256 check fails, verify the version and source, then move the affected archive out of the cache and retry. Keep integrity checks enabled.
-- For linker failures, verify ARM64 rustup and run `rustc -vV` under `.build/src/codex-rs/`. The build uses three jobs and disables cross-crate link-time optimization.
+- For linker failures, verify ARM64 rustup and run `rustc -vV` under `.build/0.178.0/src/codex-rs/`. The build uses three jobs and disables cross-crate link-time optimization.
 
 <a name="usage"></a>
 
@@ -124,7 +124,7 @@ The log records requests to the second, with no enablement timestamp. To locate 
 
 ## 4. Implementation and verification
 
-[tui.patch](tui.patch) connects main-thread events, keyboard handling and the composer. [suggestion.rs](suggestion.rs) requests a draft via [thread/sample](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/app-server/src/thread_sample.rs), discards stale results and times out after 30 seconds. [filter.rs](filter.rs) rejects empty responses, NONE, multiline text, control characters, drafts starting with `!` or `/` and text longer than 120 characters. Some turns produce no suggestion.
+[adapter.py](adapter.py) connects main-thread events, keyboard handling and the composer. [suggestion.rs](suggestion.rs) requests a draft via [thread/sample](https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/app-server/src/thread_sample.rs), discards stale results and times out after 30 seconds. [filter.rs](filter.rs) rejects empty responses, NONE, multiline text, control characters, drafts starting with `!` or `/` and text longer than 120 characters. Some turns produce no suggestion.
 
 After building, rerun the tests below. They use a temporary home directory, a mock model on localhost, a pseudo-terminal and a temporary update cache. They check editing, dismissal and the absence of automatic sends. No model credentials are required.
 
@@ -136,6 +136,17 @@ python3 -B tests/test_terminal.py
 ```
 
 The official update notification does not update this build. When porting the patch, review the upstream version, checksums, V8 revision, event interfaces and interaction tests together.
+
+### Source compatibility replay
+
+Run these commands from the tool directory. The first checks eight samples from 0.174.0 through 0.178.0. The second selects one version. Both require network access, curl and rustfmt from Rust 1.99.1. Replay generates and parses code without executing or installing it. Build and run the mock terminal tests separately for the target release.
+
+```sh
+python3 -B replay.py
+python3 -B replay.py 0.178.0
+```
+
+[upstream.conf](upstream.conf) pins the build version, checksums and V8 commit. The adapter selects the thread API from source and stops on unknown or ambiguous matches. Check upstream changes and add regression tests before retrying. To roll back, build the previous release tag separately or run the official `codex`.
 
 <a name="agent"></a>
 
