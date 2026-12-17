@@ -1,0 +1,6 @@
+impl BottomPane {
+    /// 仅供当前会话的建议功能访问输入框。
+    pub(crate) fn suggestion_composer(&mut self) -> &mut ChatComposer {
+        &mut self.composer
+    }
+}

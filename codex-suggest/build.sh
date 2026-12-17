@@ -3,33 +3,41 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 root=$PWD
-version=0.177.4
-archive=d1e67f0f56911a1760bb3364e0e9b290cde570f2381974200a58d15c41656549
-rev=90a65f887a0c0f048f3784afbcb320b373c8a2e0
+# shellcheck source=/dev/null
+source "$root/upstream.conf"
+: "${version:?missing version}" "${archive:?missing archive}" "${rev:?missing rev}"
+cache="$root/.build/$version"
 export CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 LC_ALL=C
 if [[ $(uname -s) != Darwin || $(uname -m) != arm64 ]]; then
     echo "需要 Apple Silicon Mac 和原生 ARM64 终端" >&2
     exit 1
 fi
+unset PYTHONOPTIMIZE
 mkdir -p .build/bin
+python3 -B tests/test_adapter.py
 python3 -B tests/test_hosts.py
 python3 -B tests/test_stats.py
 python3 -B tests/test_shares.py
-bin/fetch-hosts .build/deps
+bin/fetch-hosts "$cache/deps"
 rustc --test tests/suggestion.rs -o .build/check
 .build/check
-cd .build
+cd "$cache"
 if [[ ! -f source.tar.gz ]]; then
     curl -fLsS --retry 2 "https://codeload.github.com/openai/codex/tar.gz/refs/tags/rust-v$version" -o source.tmp
     mv source.tmp source.tar.gz
 fi
 echo "$archive  source.tar.gz" | shasum -a 256 -c -
+# 版本目录独立，维护者修订同版锁定值时必须重新准备缓存。
+if [[ -f .pins && $(cat .pins) != "$archive $rev" ]]; then
+    echo "源码或 V8 锁定值已变，请移走 .build/$version 后重试" >&2
+    exit 1
+fi
 # 仅构建 CLI，不编译独立 V8 宿主。导出固定提交以免下载 Chromium 子模块。
 if [[ ! -f v8/Cargo.toml ]]; then
-    for cache in "$HOME"/.cargo/git/checkouts/rusty_v8-*/90a65f8; do
-        if [[ -d "$cache" ]] && [[ $(git -C "$cache" rev-parse HEAD) == "$rev" ]]; then
+    for checkout in "$HOME"/.cargo/git/checkouts/rusty_v8-*/"${rev:0:7}"; do
+        if [[ -d "$checkout" ]] && [[ $(git -C "$checkout" rev-parse HEAD) == "$rev" ]]; then
             mkdir -p v8
-            git -C "$cache" archive "$rev" | tar xf - -C v8
+            git -C "$checkout" archive "$rev" | tar xf - -C v8
             break
         fi
     done
@@ -45,19 +53,13 @@ if [[ ! -f src/.ready ]]; then
     sed -i '' 's|^v8 = { git = .*|v8 = { path = "../../v8" }|' src/codex-rs/Cargo.toml
     touch src/.ready
 fi
+printf '%s %s\n' "$archive" "$rev" >.pins
+# 每次从校验过的归档读取原始接入点，不依赖上次生成的补丁或备份。
+mkdir -p original
+tar xzf source.tar.gz -C original --strip-components=3 \
+    "codex-rust-v$version/codex-rs/tui/src"
+python3 -B "$root/adapter.py" original/src src/codex-rs/tui/src
 cd src/codex-rs
-# 只重置补丁涉及的生成文件，保留 Cargo 构建缓存。
-files=(tui/src/{app/app_server_events,app/input,chatwidget,bottom_pane/mod,bottom_pane/chat_composer}.rs)
-for file in "${files[@]}"; do
-    if [[ ! -f "$file.orig" ]]; then cp "$file" "$file.orig"; fi
-    cp "$file.orig" "$file"
-done
-patch -p1 -F0 <"$root/tui.patch"
-dir=tui/src/bottom_pane/chat_composer
-mkdir -p "$dir/suggestion"
-cp "$root/suggestion.rs" "$dir/"
-cp "$root/filter.rs" "$root/usage.rs" "$dir/suggestion/"
-cp "$root/tests/composer.rs" "$dir/suggestion/tests.rs"
 export RUSTC_WRAPPER="$root/bin/rustc-link"
 CODEX_SUGGEST_LLD="$(rustc --print sysroot)/lib/rustlib/aarch64-apple-darwin/bin/gcc-ld/ld64.lld"
 export CODEX_SUGGEST_LLD
@@ -74,9 +76,9 @@ mkdir -p "$stage/bin" "$stage/.build/bin"
 cp bin/codex-suggest "$stage/bin/"
 cp stats.py "$stage/"
 for host in codex-code-mode-host codex-exec-server; do
-    cp ".build/deps/$host" "$stage/.build/bin/"
+    cp "$cache/deps/$host" "$stage/.build/bin/"
 done
-cp .build/src/codex-rs/target/release/codex "$stage/.build/bin/codex"
+cp "$cache/src/codex-rs/target/release/codex" "$stage/.build/bin/codex"
 export SUGGEST_TEST_BIN="$stage/bin/codex-suggest"
 "$SUGGEST_TEST_BIN" --version
 python3 -B tests/test_update.py

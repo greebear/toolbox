@@ -2,7 +2,7 @@
 
 [← Codex Suggest](README.md) · **简体中文** · [English](GUIDE.en.md)
 
-这个独立的 `codex-suggest` 命令给 [Codex CLI 0.177.4](https://github.com/openai/codex/tree/rust-v0.177.4) 加了一项输入辅助功能。主会话成功回复后，如果输入框空闲，可能出现一行灰色草稿。普通 `codex` 命令保持原样。
+这个独立的 `codex-suggest` 命令给 [Codex CLI 0.178.0](https://github.com/openai/codex/tree/rust-v0.178.0) 加了一项输入辅助功能。主会话成功回复后，如果输入框空闲，可能出现一行灰色草稿。普通 `codex` 命令保持原样。
 
 | 操作 | 结果 |
 | --- | --- |
@@ -44,11 +44,11 @@ rustup toolchain install 1.99.1 --component clippy,rustfmt,rust-src
 ./bin/codex-suggest --version
 ```
 
-第一步下载并校验两项 [官方发布组件](https://github.com/openai/codex/releases/tag/rust-v0.177.4) 和源码，准备固定提交的 rusty_v8，应用补丁并运行过滤测试。组件为 `codex-code-mode-host` 和 `codex-exec-server`，由 [bin/fetch-hosts](bin/fetch-hosts) 处理，无需预装同版 Codex。第二步包含第一步，还会编译 Release 版，检查更新提示并用模拟模型运行终端测试。预期版本输出为 `codex-cli 0.177.4`。
+第一步下载并校验两项 [官方发布组件](https://github.com/openai/codex/releases/tag/rust-v0.178.0) 和源码，准备固定提交的 rusty_v8，应用补丁并运行过滤测试。组件为 `codex-code-mode-host` 和 `codex-exec-server`，由 [bin/fetch-hosts](bin/fetch-hosts) 处理，无需预装同版 Codex。第二步包含第一步，还会编译 Release 版，检查更新提示并用模拟模型运行终端测试。预期版本输出为 `codex-cli 0.178.0`。
 
-- 已下载文件放在本目录的 `.build/`，Cargo 和 rustup 还会使用自己的缓存。不要直接修改解压后的源码，重新准备时会重置补丁涉及的文件。
+- 源码和配套组件按版本缓存到 `.build/0.178.0/`，Cargo 和 rustup 还会使用自己的缓存。不要直接修改解压后的源码，重新准备时会重置补丁涉及的文件。
 - 如果 SHA-256 校验失败，先核对版本和来源，将报错的归档移出缓存后再试。不要跳过校验。
-- 如果链接器或工具链报错，请确认使用 ARM64 版 rustup，并在 `.build/src/codex-rs/` 下运行 `rustc -vV` 检查主机架构和版本。构建时固定三个并行任务，关闭跨 crate 链接时优化。
+- 如果链接器或工具链报错，请确认使用 ARM64 版 rustup，并在 `.build/0.178.0/src/codex-rs/` 下运行 `rustc -vV` 检查主机架构和版本。构建时固定三个并行任务，关闭跨 crate 链接时优化。
 - 如果只想验证补丁能否应用，第一步结束即可。仅准备成功时还不能启动新命令。
 
 <a name="usage"></a>
@@ -125,7 +125,7 @@ fi
 
 ## 4. 原理和验证
 
-[tui.patch](tui.patch) 接入主线程的回合事件、输入框和按键。[suggestion.rs](suggestion.rs) 通过 [thread/sample](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/app-server/src/thread_sample.rs) 请求短草稿，30 秒超时，丢弃过期结果。[filter.rs](filter.rs) 过滤空文本、NONE、多行、控制字符、以 `!` 或 `/` 开头的内容和超过 120 字符的结果。没有出现建议可能是正常情况。
+[adapter.py](adapter.py) 接入主线程的回合事件、输入框和按键。[suggestion.rs](suggestion.rs) 通过 [thread/sample](https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/app-server/src/thread_sample.rs) 请求短草稿，30 秒超时，丢弃过期结果。[filter.rs](filter.rs) 过滤空文本、NONE、多行、控制字符、以 `!` 或 `/` 开头的内容和超过 120 字符的结果。没有出现建议可能是正常情况。
 
 构建后可以独立重跑以下验证。终端测试使用临时 HOME、伪终端和回环地址上的模拟服务，检查按键、编辑及回车前不发送。更新测试使用临时版本缓存。两个测试都不需要真实模型凭证。
 
@@ -137,6 +137,17 @@ python3 -B tests/test_terminal.py
 ```
 
 原版的更新提示不会自动升级定制版。升级补丁时需要同步检查上游版本、源码和组件校验值、V8 提交、事件接口和交互测试。
+
+### 历史版本源码回测
+
+在工具目录运行以下命令。第一条检查 0.174.0 到 0.178.0 的八个样本，第二条指定单个版本。需要联网、curl 和 Rust 1.99.1 的 rustfmt。下载的源文件只用于生成和语法检查，不执行、不安装。通过后仍需对目标版运行完整构建与模拟终端测试。
+
+```sh
+python3 -B replay.py
+python3 -B replay.py 0.178.0
+```
+
+[upstream.conf](upstream.conf) 固定构建版本、校验值和 V8 提交。适配器依据源码选择线程接口，定位失败或接口未知时停止。请先核对上游差异并补充回归测试。需要回退时在独立目录构建上一发布标签，或直接运行官方 `codex`。
 
 <a name="agent"></a>
 

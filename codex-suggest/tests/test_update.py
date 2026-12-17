@@ -26,18 +26,29 @@ def prepare(home):
     return env
 
 
+def verify_version(binary, home, env):
+    """在临时主目录核对候选程序版本，防止旧缓存通过更新提示测试。"""
+    actual = subprocess.check_output([binary, "--version"], cwd=home, env=env, timeout=10)
+    lines = (ROOT / "upstream.conf").read_text().splitlines()
+    version = dict(line.split("=", 1) for line in lines if "=" in line)["version"]
+    if actual.strip() != f"codex-cli {version}".encode():
+        raise AssertionError(actual)
+
+
 def verify(home):
     """在临时目录启动待测 CLI，确认出现新版本提示，然后关闭测试进程。"""
+    env = prepare(home)
+    binary = os.environ.get("SUGGEST_TEST_BIN", ROOT / "bin/codex-suggest")
+    verify_version(binary, home, env)
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 42, 140, 0, 0))
-    binary = os.environ.get("SUGGEST_TEST_BIN", ROOT / "bin/codex-suggest")
     proc = subprocess.Popen(
         [binary, "--no-alt-screen"],
         stdin=slave,
         stdout=slave,
         stderr=slave,
         cwd=home,
-        env=prepare(home),
+        env=env,
         start_new_session=True,
     )
     try:

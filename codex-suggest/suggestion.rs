@@ -95,7 +95,11 @@ impl ChatComposer {
             return;
         }
         self.suggestion_turn = None;
-        if !self.is_empty() || self.popup_active() || self.draft.textarea.is_vim_enabled() {
+        if self.persistent_turn
+            || !self.is_empty()
+            || self.popup_active()
+            || self.draft.textarea.is_vim_enabled()
+        {
             return;
         }
         self.spawn_suggestion(handle, thread, turn.to_owned());
@@ -122,6 +126,7 @@ impl ChatComposer {
             || !self.draft.input_enabled
             || self.blocks_direct_input
             || self.is_task_running
+            || self.persistent_turn
             || self.popup_active()
             || self.is_in_paste_burst()
             || self.draft.textarea.is_vim_enabled()

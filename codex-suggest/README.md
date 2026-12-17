@@ -38,14 +38,14 @@ Suggest 占合计用量的 **9.78%**，其输入中 **95.13%** 命中缓存。�
 
 </details>
 
-**适用范围**　这是基于 Codex CLI 0.177.4 的第三方构建，面向 Apple Silicon Mac。独立命令与原版共用登录和会话，保留原版 `codex`。
+**适用范围**　这是基于 Codex CLI 0.178.0 的第三方构建，面向 Apple Silicon Mac。独立命令与原版共用登录和会话，保留原版 `codex`。
 
 > [!IMPORTANT]
 > 每个符合条件的回合最多会向当前模型提供商多发一次包含会话上下文的采样请求，可能产生费用。即使最后没有显示建议，采样也可能已经发生。建议不代表用户授权。
 
 ## 设计原理
 
-1. **识别有效回合。** [tui.patch](tui.patch) 监听前台主会话的 `TurnStarted` 和 `TurnCompleted`。只有观察到同一轮开始并成功结束，且输入框为空、没有弹窗、未启用 Vim 模式时，才启动预测。
+1. **识别有效回合。** [adapter.py](adapter.py) 监听前台主会话的 `TurnStarted` 和 `TurnCompleted`。只有观察到同一轮开始并成功结束，且输入框为空、没有弹窗、未启用 Vim 模式时，才启动预测。Persistent 回合不采样，Tab 保留给原生引导操作。
 2. **异步请求草稿。** [suggestion.rs](suggestion.rs) 把线程 ID 和预期回合 ID 传给 `thread/sample`。切换到新回合会丢弃旧接收端。接收端关闭或等待超过 30 秒时，客户端会请求取消采样。返回结果的回合 ID 不匹配时直接丢弃。
 3. **显示前再次检查。** [filter.rs](filter.rs) 排除空结果、`NONE`、多行文本、控制字符、以 `!` 或 `/` 开头的内容和超过 120 个字符的建议。输入框失焦、用户已开始输入或任务仍在运行时，界面不会显示建议。
 4. **接受只写草稿。** `suggestion_key()` 将选中的文字插入输入框。发送仍由正常的回车事件处理。
@@ -59,7 +59,7 @@ codex-suggest/
 │   ├── codex-suggest    独立启动器
 │   ├── fetch-hosts      下载并校验官方配套组件
 │   └── rustc-link       编译时为指定目标选择链接器
-├── tui.patch            主会话事件和输入框接入点
+├── adapter.py            主会话事件和输入框接入点
 ├── suggestion.rs        采样、取消、重绘和按键处理
 ├── usage.rs             记录本地采样事件和 token 数
 ├── stats.py             统计覆盖率、会话用量和接受率

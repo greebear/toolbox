@@ -47,3 +47,16 @@ fn discards_stale_or_dismissed() {
     assert!(tx.send(Some(draft("stale"))).is_err());
     assert!(composer.visible_suggestion().is_none());
 }
+
+/// 普通任务执行或持续任务休眠时，建议不得拦截官方引导键。
+#[test]
+fn leaves_tab_to_active_turns() {
+    for (running, persistent) in [(true, false), (false, true)] {
+        let mut composer = ready();
+        composer.is_task_running = running;
+        composer.persistent_turn = persistent;
+        assert!(composer.visible_suggestion().is_none());
+        assert!(!composer.suggestion_key(KeyEvent::from(KeyCode::Tab)));
+        assert_eq!(composer.current_text(), "");
+    }
+}
