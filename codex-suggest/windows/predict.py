@@ -43,11 +43,21 @@ def resolve(name):
     if len(rows) != 1:
         return
     tid, path = rows[0]
-    f = Path(path).resolve()
-    if f.is_relative_to((HOME / "sessions").resolve()) and f.name.endswith(
-        tid + ".jsonl"
-    ):
-        return f
+    if not path or not tid or not Path(path).is_absolute():
+        return
+    try:
+        # Resolve junctions first. Windows may retain the extended-length
+        # prefix for the file but omit it for the same sessions directory.
+        f = Path(path).resolve(strict=True)
+        if not f.name.endswith(tid + ".jsonl") or not f.is_file():
+            return
+        root = (HOME / "sessions").resolve(strict=True)
+        for parent in f.parents:
+            if parent.name.casefold() == root.name.casefold() and parent.samefile(root):
+                return f
+    except (OSError, ValueError):
+        # A removed or inaccessible rollout cannot supply a suggestion.
+        return
 
 
 def last_event(path):

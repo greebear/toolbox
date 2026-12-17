@@ -269,6 +269,7 @@ def run():
                 continue
             path = resolve(ctx[1])
             if not path:
+                log("waiting: no unique readable session")
                 continue
             stamp = path.stat().st_size
             if last == (path, stamp):

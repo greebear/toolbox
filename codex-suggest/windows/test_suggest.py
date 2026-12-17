@@ -1,6 +1,7 @@
 import json
 import sqlite3
 import tempfile
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,7 +11,7 @@ from predict import clean, last_event, predict, resolve
 assert clean(" 测试 ") == "测试"
 for x in ("none", "/run", "!cmd", "a\nb", "a\u202eb", "a" * 121, ""):
     assert not clean(x)
-with tempfile.TemporaryDirectory() as tmp:
+with tempfile.TemporaryDirectory() as tmp, patch.object(s, "BASE", Path(tmp)):
     path = Path(tmp) / "test.jsonl"
 
     def add(t, **kw):
@@ -139,17 +140,45 @@ with tempfile.TemporaryDirectory() as tmp:
         put.assert_not_called()
     add("task_started")
     assert last_event(path)[0] == "task_started"
-    with patch("predict.HOME", Path(tmp)):
-        with sqlite3.connect(Path(tmp) / "state_5.sqlite") as db:
-            db.execute("create table threads(id,rollout_path,archived,source,name)")
-            for i in ["a", "b"]:
-                f = Path(tmp) / "sessions" / ("rollout-" + i + ".jsonl")
-                db.execute(
-                    "insert into threads values(?,?,0,'vscode','example')", (i, str(f))
+    # Use real files so the runner's 8.3 temp directory and its long
+    # spelling can be compared by file identity, including extended paths.
+    home = Path(tmp)
+    sessions = home / "sessions"
+    sessions.mkdir()
+    f = sessions / "rollout-a.jsonl"
+    f.touch()
+    outside = home / f.name
+    outside.touch()
+    wrong_id = sessions / "rollout-other.jsonl"
+    wrong_id.touch()
+    with (
+        patch("predict.HOME", home),
+        closing(sqlite3.connect(home / "state_5.sqlite")) as db,
+    ):
+        db.execute("create table threads(id,rollout_path,archived,source,name)")
+        db.execute("insert into threads values('a',?,0,'vscode','example')", (str(f),))
+        db.commit()
+        assert resolve("example").samefile(f)
+        extended = "\\\\?\\" + str(f.resolve())
+        for spelling, valid in [
+            (extended, True),
+            (str(outside), False),
+            ("\\\\?\\" + str(outside.resolve()), False),
+            (str(wrong_id), False),
+            (str(f), True),
+        ]:
+            db.execute("update threads set rollout_path=?", (spelling,))
+            db.commit()
+            result = resolve("example")
+            if valid:
+                assert result is not None and result.samefile(f), (
+                    "valid session rejected"
                 )
-                db.commit()
-                assert resolve("example") == (f if i == "a" else None)
-        db.close()
+            else:
+                assert result is None, "invalid session accepted"
+        db.execute("insert into threads values('b',?,0,'vscode','example')", (str(f),))
+        db.commit()
+        assert resolve("example") is None
     with patch("predict.subprocess.Popen") as proc:
         assert not predict("token=example", "answer")
         proc.assert_not_called()
