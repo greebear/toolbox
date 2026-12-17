@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/greebear/toolbox/compare/v0.4.0...v0.4.1) (2026-12-17)
+
+
+### 文档 / Documentation
+
+* **agent-scope:** 用连续缩放演示工具异常排查 ([#23](https://github.com/greebear/toolbox/issues/23)) ([4151a29](https://github.com/greebear/toolbox/commit/4151a29da0e7a60a9d961575522b9bbab3536a26))
+
 ## [0.4.0](https://github.com/greebear/toolbox/compare/v0.3.0...v0.4.0) (2026-12-17)
 
 
