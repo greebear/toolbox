@@ -74,7 +74,7 @@ Turn YAML into a terminal GIF for your README. **Offline rendering · 0 tokens.*
 
 ### [Agent Scope](agent-scope/README.en.md)
 
-A tool exited with code 0 but returned HTTP 401. Trace failures and slow calls across Codex, Claude Code and Antigravity CLI locally, without extra model calls.
+View external tool and skill calls across Codex, Claude Code and Antigravity CLI in one place. Filter by errors, timeouts or slow calls, then open the related session and inspect the error details.
 
 [Setup](agent-scope/GUIDE.en.md#setup) · [AI prompt](agent-scope/GUIDE.en.md#agent)
 
