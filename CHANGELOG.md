@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/greebear/toolbox/compare/v0.3.0...v0.4.0) (2026-12-17)
+
+
+### 新功能 / Features
+
+* **agent-scope:** 新增本地 Agent 工具可观测与异常诊断中心 ([#21](https://github.com/greebear/toolbox/issues/21)) ([fb1c66c](https://github.com/greebear/toolbox/commit/fb1c66ce8b410b14a92576ee5ec133ab6a466efd))
+
 ## [0.3.0](https://github.com/greebear/toolbox/compare/v0.2.0...v0.3.0) (2026-12-17)
 
 
