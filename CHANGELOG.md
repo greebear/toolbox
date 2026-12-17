@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/greebear/toolbox/compare/v0.1.3...v0.2.0) (2026-12-17)
+
+
+### 新功能 / Features
+
+* **codex-suggest:** add Windows desktop helper ([#1](https://github.com/greebear/toolbox/issues/1)) ([9ee1a27](https://github.com/greebear/toolbox/commit/9ee1a274d18896f6c555405b0846702888cd7866))
+
 ## [0.1.3](https://github.com/greebear/toolbox/compare/v0.1.2...v0.1.3) (2026-12-15)
 
 
