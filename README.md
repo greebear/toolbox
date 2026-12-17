@@ -74,7 +74,7 @@
 
 ### [Agent Scope](agent-scope/README.md)
 
-退出码为 0，为什么查询仍然失败？在本机追踪 Codex、Claude Code 和 Antigravity CLI 的工具报错与慢调用，无需额外请求模型。
+集中查看 Codex、Claude Code 和 Antigravity CLI 的外接工具与 Skill 调用，筛选报错、超时和慢调用，追溯到具体会话和错误详情。
 
 [配置指南](agent-scope/GUIDE.md#setup) · [AI 提示词](agent-scope/GUIDE.md#agent)
 
