@@ -40,6 +40,8 @@ Suggest accounted for **9.78%** of combined tokens. **95.13%** of its input came
 
 **Compatibility** · A third-party build of Codex CLI 0.178.0 for Apple Silicon Macs. The separate launcher shares login and sessions with the original `codex` command, which remains available.
 
+**[One-key updates](GUIDE.en.md#updates)** · Once a tested Apple Silicon package is published, press Enter at startup to install it. Use `codex-suggest rollback` to restore the previous installation.
+
 > [!IMPORTANT]
 > Each eligible turn can send one extra request with session context to your current model provider. Charges may apply even if no suggestion appears. A prediction never grants permission.
 
