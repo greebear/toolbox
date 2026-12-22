@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/greebear/toolbox/compare/v0.4.2...v0.5.0) (2026-12-22)
+
+
+### 新功能 / Features
+
+* **codex-suggest:** 支持预编译版本一键升级和回滚 ([#27](https://github.com/greebear/toolbox/issues/27)) ([5483092](https://github.com/greebear/toolbox/commit/5483092006c3b8b4aff4fba6700e411e89ef950d))
+
 ## [0.4.2](https://github.com/greebear/toolbox/compare/v0.4.1...v0.4.2) (2026-12-17)
 
 
