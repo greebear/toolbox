@@ -8,4 +8,4 @@ if [[ ${1:-} == stats ]]; then
     exec python3 -I -B "$root/stats.py" "$@"
 fi
 export CODEX_SUGGEST=${CODEX_SUGGEST:-1}
-exec "$root/.build/bin/codex" --no-daemon "$@"
+exec python3 -I -B "$root/upgrade.py" "$@"

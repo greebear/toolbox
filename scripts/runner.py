@@ -101,7 +101,7 @@ def codex():
     """执行 Bash 语法、统计和 Rust 过滤器测试，产物随临时目录清理。"""
     for path in [Path("codex-suggest/build.sh"), *sorted(Path("codex-suggest/bin").glob("*"))]:
         run("bash", "-n", path)
-    for name in ("adapter", "hosts", "stats", "shares"):
+    for name in ("adapter", "hosts", "stats", "shares", "upgrade"):
         python(f"codex-suggest/tests/test_{name}.py")
     with tempfile.TemporaryDirectory() as tmp:
         binary = Path(tmp) / "filter-tests"

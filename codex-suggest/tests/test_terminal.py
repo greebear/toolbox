@@ -78,6 +78,7 @@ trust_level = "trusted"
     Path(home, "config.toml").write_text(config)
     return dict(
         HOME=home,
+        CODEX_SUGGEST_UPDATE="0",
         CODEX_HOME=home,
         PATH=os.environ["PATH"],
         TERM="xterm-256color",

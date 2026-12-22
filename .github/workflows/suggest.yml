@@ -1,0 +1,105 @@
+name: Codex Suggest
+on:
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: suggest-stable
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: github.repository == 'greebear/toolbox' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.lookup.outputs.version }}
+    steps:
+      - id: lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=$(gh api repos/openai/codex/releases/latest --jq .tag_name)
+          [[ "$tag" =~ ^rust-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version=${tag#rust-v}
+          if gh release view suggest-channel >/dev/null 2>&1; then
+            gh release download suggest-channel -p arm64-macos.json
+            current=$(jq -er .version arm64-macos.json)
+            if [[ $(printf '%s\n' "$current" "$version" | sort -V | tail -1) == "$current" ]]; then
+              exit 0
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: probe
+    if: needs.probe.outputs.version != ''
+    runs-on: macos-15
+    timeout-minutes: 180
+    env:
+      VERSION: ${{ needs.probe.outputs.version }}
+    defaults:
+      run:
+        working-directory: codex-suggest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B publish.py prepare "$VERSION"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          python3 -B tests/test_upgrade.py
+          ./build.sh
+          python3 -B publish.py manifest "$VERSION"
+          mkdir package
+          cp .build/bin/{codex,codex-exec-server,codex-code-mode-host} LICENSE NOTICE upstream.conf arm64-macos.json package/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: suggest-macos
+          path: codex-suggest/package/
+          if-no-files-found: error
+          retention-days: 2
+
+  publish:
+    needs: [probe, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: suggest-macos
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.probe.outputs.version }}
+        run: |
+          tag="suggest-v$VERSION"
+          [[ $(jq -er .version arm64-macos.json) == "$VERSION" ]]
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --latest=false \
+              --title "Codex Suggest $VERSION · Apple Silicon" \
+              --notes "Modified OpenAI Codex CLI with editable next-message suggestions. See LICENSE and NOTICE." \
+              codex codex-exec-server codex-code-mode-host LICENSE NOTICE upstream.conf arm64-macos.json
+          fi
+          # 渠道写入失败后重跑时使用已发布的摘要，不混用重新编译的文件。
+          gh release download "$tag" -p arm64-macos.json --clobber
+          gh api "repos/$GH_REPO/releases/tags/$tag" > release.json
+          for file in codex codex-exec-server codex-code-mode-host; do
+            expected=$(jq -er --arg f "$file" '.files[$f]' arm64-macos.json)
+            actual=$(jq -er --arg f "$file" '.assets[] | select(.name == $f) | .digest' release.json)
+            [[ "$actual" == "sha256:$expected" ]]
+          done
+          if gh release view suggest-channel >/dev/null 2>&1; then
+            gh release upload suggest-channel arm64-macos.json --clobber
+          else
+            gh release create suggest-channel --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "Codex Suggest update channel" --notes "Apple Silicon update manifest" arm64-macos.json
+          fi

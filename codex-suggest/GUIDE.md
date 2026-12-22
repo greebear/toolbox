@@ -79,6 +79,23 @@ if [ -L "$link" ] && [ "$(readlink "$link")" = "$PWD/bin/codex-suggest" ]; then
 fi
 ```
 
+<a name="updates"></a>
+
+### Apple Silicon 一键升级
+
+使用本目录的启动器，需 Python 3.9+ 和 curl。首个预编译包发布后，第一条命令也可用于首次安装，无需 Rust。以下命令在工具目录按需单独运行。第三条回滚一级，最后一条仅本次跳过启动检查。
+
+```sh
+./bin/codex-suggest update
+./bin/codex-suggest --version
+./bin/codex-suggest rollback
+CODEX_SUGGEST_UPDATE=0 ./bin/codex-suggest
+```
+
+交互启动、恢复和分叉会话每 24 小时最多检查一次 Toolbox 公开发布清单。回车安装，输入 2 暂缓，输入 3 跳过此版本。手动更新会忽略时间限制和跳过记录。每版下载三个程序，合计约 500 MB，逐个校验 SHA-256 并检查 CLI 版本后再切换。断网或校验失败保留原版。已运行的会话重启后才切换。各版本独立保留，不修改官方 CLI。
+
+[发布工作流](../.github/workflows/suggest.yml) 在 main 每日检查上游，编译和模拟测试通过后先发布版本包，再更新 suggest-channel 清单。此方式信任 Toolbox 发布仓库，清单没有独立签名。首次发布前可使用源码构建。更新只覆盖三个程序，启动器变更需另行同步仓库。要恢复源码构建，确认没有升级任务后移走 `.build/updates`，本地构建仍保留在 `.build/bin`。
+
 <a name="stats"></a>
 
 ### Suggest 额外用了多少 token？

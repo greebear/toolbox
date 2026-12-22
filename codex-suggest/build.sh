@@ -74,7 +74,7 @@ cd "$root"
 stage=$(mktemp -d "$root/.build/candidate.XXXXXX")
 mkdir -p "$stage/bin" "$stage/.build/bin"
 cp bin/codex-suggest "$stage/bin/"
-cp stats.py "$stage/"
+cp stats.py upgrade.py "$stage/"
 for host in codex-code-mode-host codex-exec-server; do
     cp "$cache/deps/$host" "$stage/.build/bin/"
 done
@@ -87,4 +87,4 @@ python3 -B tests/test_terminal.py
 for host in codex-code-mode-host codex-exec-server codex; do
     mv "$stage/.build/bin/$host" ".build/bin/$host"
 done
-bin/codex-suggest --version
+.build/bin/codex --version
