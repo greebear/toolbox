@@ -182,12 +182,16 @@ def manage(action):
 def startup():
     """限频检查发布清单，更新失败或离线时继续使用原程序。"""
     stamp = BASE / "updates/checked"
-    if stamp.exists() and 0 <= time.time() - stamp.stat().st_mtime < 86400:
-        return
+    if stamp.exists():
+        interval = 15 * 60 if stamp.stat().st_size else 2 * 60 * 60
+        if 0 <= time.time() - stamp.stat().st_mtime < interval:
+            return
     stamp.parent.mkdir(parents=True, exist_ok=True)
-    stamp.touch()
+    # 旧版空文件代表正常检查。先标记短暂退避，避免离线或中断后等待两小时。
+    stamp.write_bytes(b"retry")
     try:
         manage("start")
+        stamp.write_bytes(b"")
     except subprocess.CalledProcessError as exc:
         if CHANNEL not in exc.cmd:
             raise

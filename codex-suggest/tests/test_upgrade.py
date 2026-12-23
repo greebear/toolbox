@@ -153,8 +153,20 @@ class UpgradeTest(unittest.TestCase):
                 u.main([flag, "--version"])
                 startup.assert_not_called()
 
+    def test_check_interval(self):
+        """成功后两小时才重查，兼容旧版空时间戳。"""
+        with patch.object(u, "manage") as manage:
+            u.startup()
+            stamp = u.BASE / "updates/checked"
+            now = stamp.stat().st_mtime
+            with patch.object(u.time, "time", side_effect=[now + 7199, now + 7200]):
+                u.startup()
+                manage.assert_called_once()
+                u.startup()
+                self.assertEqual(manage.call_count, 2)
+
     def test_offline(self):
-        """首次离线后一天内不重复等待，手动检查仍能重试。"""
+        """首次离线后十五分钟内不重复等待，手动检查仍能重试。"""
         with patch.object(
             u, "fetch", side_effect=u.subprocess.CalledProcessError(22, ["curl", u.CHANNEL])
         ) as fetch:
@@ -163,6 +175,12 @@ class UpgradeTest(unittest.TestCase):
             self.assertEqual(fetch.call_count, 1)
             self.assertEqual(u.main(["update"]), 1)
             self.assertEqual(fetch.call_count, 2)
+            now = (u.BASE / "updates/checked").stat().st_mtime
+            with patch.object(u.time, "time", side_effect=[now + 899, now + 900]):
+                u.startup()
+                self.assertEqual(fetch.call_count, 2)
+                u.startup()
+                self.assertEqual(fetch.call_count, 3)
         self.assertEqual(u.binary(), self.old)
 
     def test_manifest(self):
