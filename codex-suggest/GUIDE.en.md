@@ -91,9 +91,9 @@ Use this checkout’s launcher with Python 3.9+ and curl. After the first packag
 CODEX_SUGGEST_UPDATE=0 ./bin/codex-suggest
 ```
 
-Interactive starts, resume and fork check the public Toolbox release manifest at most once per 24 hours. Enter installs, 2 defers and 3 skips that version. Manual update ignores the delay and skip. Each installation downloads three executables (about 500 MB total), verifies SHA-256 and checks the CLI version before switching. Downloads and old versions stay separate from the official CLI. Network or validation failures keep the last selection. Restart other sessions to use the new version.
+Interactive starts, resume and fork check the public Toolbox release manifest after 2 hours on success or 15 minutes on failure. Enter installs, 2 defers and 3 skips that version. Manual update ignores the delay and skip. Each installation downloads three executables (about 500 MB total), verifies SHA-256 and checks the CLI version before switching. Downloads and old versions stay separate from the official CLI. Network or validation failures keep the last selection. Restart other sessions to use the new version.
 
-The [workflow](../.github/workflows/suggest.yml) checks upstream daily on main. It publishes a versioned package after compilation and mock tests, then updates the suggest-channel manifest. This trusts the publishing repository. The manifest is not independently signed. Before the first release, use the source build. Updates cover the three executables only. Refresh this checkout for launcher changes. To restore source selection, move `.build/updates` aside while no update is in progress. The original build remains in `.build/bin`.
+The [workflow](../.github/workflows/suggest.yml) checks upstream every 2 hours on main. It publishes a versioned package after compilation and mock tests, then updates the suggest-channel manifest. This trusts the publishing repository. The manifest is not independently signed. Before the first release, use the source build. Updates cover the three executables only. Refresh this checkout for launcher changes. To restore source selection, move `.build/updates` aside while no update is in progress. The original build remains in `.build/bin`.
 
 <a name="stats"></a>
 
