@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/greebear/toolbox/compare/v0.5.0...v0.5.1) (2026-12-23)
+
+
+### 修复 / Fixes
+
+* **codex-suggest:** 缩短更新检查和失败重试间隔 ([#29](https://github.com/greebear/toolbox/issues/29)) ([e4029c4](https://github.com/greebear/toolbox/commit/e4029c4e0037786c17c95de0ce37b494b0f2c89a))
+
 ## [0.5.0](https://github.com/greebear/toolbox/compare/v0.4.2...v0.5.0) (2026-12-22)
 
 
